@@ -72,11 +72,22 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0042](0042-mise-para-versoes-das-ferramentas.md) | Fixar as versões das ferramentas com mise                                     | 2026-12-11 |
 | [0043](0043-pastas-apps-e-libs.md)                | Organizar o monorepo em `apps/` e `libs/`                                     | 2026-12-11 |
 
+## Arquitetura dos serviços
+
+| Nº                                                         | Decisão                                                                           | Data       |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------- |
+| [0044](0044-glossario-e-mapa-de-contextos.md)              | Manter um glossário e um mapa de contextos                                        | 2026-12-11 |
+| [0045](0045-ddd-tatico-onde-ha-regra.md)                   | Usar DDD tático só nos serviços com regras de negócio                             | 2026-12-11 |
+| [0046](0046-arquitetura-hexagonal-com-habitos-da-clean.md) | Arquitetura dos serviços: hexagonal, com os hábitos da Clean que padronizam       | 2026-12-11 |
+| [0047](0047-cqrs-leve-dentro-do-servico.md)                | CQRS leve: separar comandos e consultas dentro do serviço                         | 2026-12-11 |
+| [0048](0048-sem-event-sourcing.md)                         | Sem event sourcing; histórico em tabelas só de inserção                           | 2026-12-11 |
+| [0049](0049-eventos-de-dominio-e-de-integracao.md)         | Separar eventos de domínio e de integração; eventos completos, sem dados pessoais | 2026-12-11 |
+
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
 
-- **Arquitetura dentro dos serviços** (em discussão): DDD, camadas, CQRS, eventos, pastas, nomes e padrões.
+- **Nomes, pastas e padrões** (em discussão): nomes de código, pastas por linguagem, factories, repositórios, erros, injeção de dependência.
 - **App Expo:** um app com modo doador e modo entidade, ou dois apps.
 - **Canal da comunidade:** GitHub Discussions agora, Discord depois?
 - **Produto:** critérios de verificação das entidades; MFA obrigatório para colaboradores das entidades?
