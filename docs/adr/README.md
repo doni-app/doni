@@ -105,11 +105,23 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0060](0060-servicos-de-dominio.md)                  | Serviço de domínio só para regras que envolvem mais de um agregado                   | 2026-12-11 |
 | [0061](0061-kits-compartilhados-dos-servicos.md)     | Kits compartilhados dos serviços: `service-kit-ts` e `service-kit-go`                | 2026-12-11 |
 
+## Design system do M0
+
+| Nº                                                   | Decisão                                                                 | Data       |
+| ---------------------------------------------------- | ----------------------------------------------------------------------- | ---------- |
+| [0062](0062-um-app-expo-com-modos.md)                | Um app Expo, com modos (doador, entidade)                               | 2026-12-11 |
+| [0063](0063-storybook-do-app-no-navegador.md)        | Componentes do app no Storybook pelo navegador agora; no celular depois | 2026-12-11 |
+| [0064](0064-tokens-primitivos-semanticos-e-modos.md) | Tokens primitivos e semânticos, com claro, escuro e simples como modos  | 2026-12-11 |
+| [0065](0065-arquivos-gerados-fora-do-git.md)         | Arquivos gerados pelos tokens ficam fora do git                         | 2026-12-11 |
+| [0066](0066-icones-lucide.md)                        | Ícones do Lucide, com traço 1,8                                         | 2026-12-11 |
+| [0067](0067-fontes-dentro-do-projeto.md)             | Fontes servidas pelo próprio projeto                                    | 2026-12-11 |
+| [0068](0068-seis-componentes-base.md)                | Seis componentes base, na web e no app                                  | 2026-12-11 |
+| [0069](0069-catalogo-do-pnpm.md)                     | Versões compartilhadas pelo catálogo do pnpm                            | 2026-12-11 |
+
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
 
-- **App Expo:** um app com modo doador e modo entidade, ou dois apps.
 - **Canal da comunidade:** GitHub Discussions agora, Discord depois?
 - **Produto:** critérios de verificação das entidades; MFA obrigatório para colaboradores das entidades?
 - **Depois do piloto:** malha de serviços (Linkerd, mTLS), teste de contrato com Pact, assinatura de imagens com cosign e SBOM.
