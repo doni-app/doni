@@ -92,11 +92,23 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0052](0052-pastas-dentro-dos-servicos.md)                   | Pastas dentro dos serviços: `domain`, `application`, `entrypoints` e `infrastructure` | 2026-12-11 |
 | [0053](0053-convencoes-de-nomes.md)                          | Convenções de nomes no código                                                         | 2026-12-11 |
 
+## Padrões de código
+
+| Nº                                                   | Decisão                                                                              | Data       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------- |
+| [0054](0054-factories-no-agregado.md)                | Agregados nascem e voltam do banco por métodos de fábrica                            | 2026-12-11 |
+| [0055](0055-repositorio-e-transacao-por-agregado.md) | Um repositório por agregado; o `save` grava o agregado e a outbox na mesma transação | 2026-12-11 |
+| [0056](0056-erros-como-valor.md)                     | Erros esperados como valor, em todas as linguagens                                   | 2026-12-11 |
+| [0057](0057-injecao-de-dependencia.md)               | Injeção de dependência só na borda; casos de uso são classes comuns                  | 2026-12-11 |
+| [0058](0058-sem-barramento-interno-de-comandos.md)   | Sem barramento interno de comandos: o entrypoint chama o caso de uso direto          | 2026-12-11 |
+| [0059](0059-facade-so-dentro-de-adapter.md)          | Facade só por dentro de um adapter, sem camada própria                               | 2026-12-11 |
+| [0060](0060-servicos-de-dominio.md)                  | Serviço de domínio só para regras que envolvem mais de um agregado                   | 2026-12-11 |
+| [0061](0061-kits-compartilhados-dos-servicos.md)     | Kits compartilhados dos serviços: `service-kit-ts` e `service-kit-go`                | 2026-12-11 |
+
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
 
-- **Padrões de código** (em discussão): factories, repositórios, transações, erros, injeção de dependência.
 - **App Expo:** um app com modo doador e modo entidade, ou dois apps.
 - **Canal da comunidade:** GitHub Discussions agora, Discord depois?
 - **Produto:** critérios de verificação das entidades; MFA obrigatório para colaboradores das entidades?

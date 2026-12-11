@@ -1,0 +1,41 @@
+---
+
+status: aceita
+date: 2026-12-11
+---
+
+# Kits compartilhados dos serviços: `service-kit-ts` e `service-kit-go`
+
+## Contexto e problema
+
+Todos os serviços de uma linguagem precisam das mesmas peças: a interface comum dos casos de uso, o `Result`, os ids tipados, o tradutor de erros, a tabela outbox. Copiar em cada serviço gera divergência.
+
+## Opções consideradas
+
+- `libs/service-kit-ts` e `libs/service-kit-go`
+- `libs/shared/...`
+- `libs/core-ts` e `libs/core-go`
+
+## Decisão
+
+Escolhida: **`libs/service-kit-ts` e `libs/service-kit-go`**. O nome também é o escopo dos commits (`feat(service-kit-ts): add Result`).
+
+Conteúdo:
+
+- interface comum dos casos de uso e o `instrumented(...)` (rastreio, log e métricas) ([0046](0046-arquitetura-hexagonal-com-habitos-da-clean.md));
+- `Result` e o erro de domínio base ([0056](0056-erros-como-valor.md));
+- ids tipados com UUIDv7 ([0051](0051-ids-uuidv7.md));
+- tradutor de erro → código ConnectRPC;
+- esquema da tabela outbox ([0022](0022-sql-primeiro-e-migracoes-com-atlas.md));
+- porta `UnitOfWork` ([0055](0055-repositorio-e-transacao-por-agregado.md)).
+
+### Consequências
+
+- Bom: uma correção no kit vale para todos os serviços da linguagem.
+- Atenção: o kit não pode virar gaveta de tudo. Entra só o que todos os serviços usam.
+- Rust e Elixir ganham o kit deles nos seus marcos (M4 e M7).
+
+## Mais informações
+
+- Os pacotes são criados quando o primeiro serviço de cada linguagem começar.
+- Licença MIT, como os outros pacotes compartilhados ([0041](0041-licenca-agpl-e-mit.md)).
