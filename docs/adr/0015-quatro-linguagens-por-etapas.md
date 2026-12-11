@@ -30,7 +30,7 @@ Escolhida: **as 4, por etapas**: TypeScript (NestJS) e Go desde a fundação; Ru
 
 | Linguagem           | Serviços                                                            |
 | ------------------- | ------------------------------------------------------------------- |
-| TypeScript (NestJS) | identity, entity, campaign, volunteer                               |
+| TypeScript (NestJS) | identity, organization, campaign, volunteer                         |
 | Go                  | beneficiary, inventory, donation, payment, notification, reputation |
 | Rust (Axum)         | logistics                                                           |
 | Elixir (Phoenix)    | communication                                                       |

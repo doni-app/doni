@@ -28,7 +28,7 @@ Escolhida: **separar os dois tipos e publicar eventos completos, sem nenhum dado
 
 - **Evento de domínio:** um tipo interno do serviço (em `domain/`). Pode mudar à vontade.
 - **Evento de integração:** definido no `.proto`, publicado no tópico do contexto ([0009](0009-formato-dos-eventos.md)). Só alguns eventos de domínio viram de integração, por um tradutor no adaptador.
-- **Conteúdo:** o que os outros serviços precisam para reagir, sem chamar de volta. Por exemplo, `{ donation_id, entity_id, items: [{ sku, qty }], accepted_at }`.
+- **Conteúdo:** o que os outros serviços precisam para reagir, sem chamar de volta. Por exemplo, `{ donation_id, organization_id, items: [{ sku, qty }], accepted_at }`.
 - **Dados pessoais:** nunca. Nada de nome, CPF, telefone, endereço ou foto de qualquer pessoa, só ids. Quem precisar do dado pessoal pede ao serviço dono, que controla o acesso e registra o log.
 
 ### Consequências

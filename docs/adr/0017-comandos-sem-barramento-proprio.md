@@ -30,6 +30,6 @@ Escolhida: **sem barramento próprio**, porque é uma peça a menos para operar.
 - `ReceiveStock` e `DeductStock` são activities do Temporal que chamam o inventory por ConnectRPC, idempotentes pela referência.
 - `SendVerificationCode`: o identity chama o notification por ConnectRPC.
 - `SendInvitation` reage ao evento `InvitationSent`.
-- `SendDirect` é uma activity do `EntityVerificationWorkflow`.
+- `SendDirect` é uma activity do `OrganizationVerificationWorkflow`.
 - **Quando rever:** notificações em massa com prioridade, tarefas pesadas acumulando ou vontade de estudar AMQP. Antes do RabbitMQ, tentar uma fila dentro do serviço (River, BullMQ, Oban) ou as filas do Kafka.
 - Saiu do planejamento o RabbitMQ.

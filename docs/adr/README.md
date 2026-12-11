@@ -83,11 +83,18 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0048](0048-sem-event-sourcing.md)                         | Sem event sourcing; histórico em tabelas só de inserção                           | 2026-12-11 |
 | [0049](0049-eventos-de-dominio-e-de-integracao.md)         | Separar eventos de domínio e de integração; eventos completos, sem dados pessoais | 2026-12-11 |
 
+## Nomes e convenções
+
+| Nº                                                           | Decisão                                         | Data       |
+| ------------------------------------------------------------ | ----------------------------------------------- | ---------- |
+| [0050](0050-organization-como-nome-da-entidade-no-codigo.md) | No código, a entidade se chama `organization`   | 2026-12-11 |
+| [0051](0051-ids-uuidv7.md)                                   | Ids em UUIDv7, com um tipo próprio por agregado | 2026-12-11 |
+
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
 
-- **Nomes, pastas e padrões** (em discussão): nomes de código, pastas por linguagem, factories, repositórios, erros, injeção de dependência.
+- **Pastas, nomes e padrões** (em discussão): pastas por linguagem, convenções de nomes, factories, repositórios, erros, injeção de dependência.
 - **App Expo:** um app com modo doador e modo entidade, ou dois apps.
 - **Canal da comunidade:** GitHub Discussions agora, Discord depois?
 - **Produto:** critérios de verificação das entidades; MFA obrigatório para colaboradores das entidades?

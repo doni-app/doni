@@ -44,4 +44,4 @@ Escolhida: **glossário + mapa de contextos em `docs/arquitetura/`**, atualizado
 
 ## Mais informações
 
-- Os documentos são criados depois da rodada de nomes, porque dependem dela (por exemplo, `entity` ou `organization`).
+- Os documentos são criados depois da rodada de nomes, porque dependem dela (por exemplo, o contexto das entidades se chama `organization` no código, [0050](0050-organization-como-nome-da-entidade-no-codigo.md)).

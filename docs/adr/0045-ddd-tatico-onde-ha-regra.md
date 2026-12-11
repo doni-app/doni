@@ -27,9 +27,9 @@ Escolhida: **DDD tático só onde há regra de verdade**. Nos serviços simples,
 
 Divisão inicial, revista quando cada serviço começar no seu marco:
 
-| Com DDD tático                                                                       | Script de transação                                                                        |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| donation, inventory, beneficiary, entity (verificação), campaign, payment, logistics | notification, reputation, identity (o Zitadel faz o trabalho pesado), communication, busca |
+| Com DDD tático                                                                             | Script de transação                                                                        |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| donation, inventory, beneficiary, organization (verificação), campaign, payment, logistics | notification, reputation, identity (o Zitadel faz o trabalho pesado), communication, busca |
 
 As peças, com exemplos:
 
