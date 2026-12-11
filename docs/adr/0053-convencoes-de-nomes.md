@@ -63,3 +63,7 @@ Sufixos de arquivo no TypeScript, no estilo do NestJS: `.handler.ts`, `.consumer
 - `buf lint` confere os nomes dos `.proto`.
 - A regra `useFilenamingConvention` do Biome confere os nomes de arquivo no TypeScript.
 - Revisão de PR para o resto.
+
+## Mais informações
+
+- **Tipo do evento (`ce_type`):** o planejamento usava `doni.identity.UserRegistered.v1`, com a versão no fim. Ficou o nome completo da mensagem no `.proto` (`doni.identity.v1.UserRegistered`), porque quem recebe acha o tipo direto no registro do Protobuf, sem tabela de tradução, e a versão fica num lugar só (o pacote).
