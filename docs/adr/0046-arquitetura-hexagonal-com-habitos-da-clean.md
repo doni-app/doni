@@ -35,7 +35,7 @@ Escolhida: **hexagonal, com quatro hábitos da Clean**. A estrutura (domínio no
 
 Ficam de fora da Clean: presenter e porta de saída por caso de uso, uma interface para cada caso de uso, e os nomes dos anéis (`entities`, `interface-adapters`, `frameworks`). No Doni toda saída é um proto do ConnectRPC, então o presenter só repassaria dados.
 
-Esqueleto (os nomes finais de pastas e arquivos ficam no ADR de nomes):
+Esqueleto (os detalhes por linguagem estão em [0052](0052-pastas-dentro-dos-servicos.md)):
 
 ```
 src/
@@ -44,13 +44,12 @@ src/
 │   ├── ports/       interfaces de que a aplicação precisa (escrita e leitura)
 │   ├── commands/    um caso de uso por pasta: Input + Output + caso de uso + teste
 │   └── queries/     idem, para as consultas
-├── adapters/
-│   ├── inbound/     ConnectRPC, Temporal, Kafka: chamam os casos de uso
-│   └── outbound/    Postgres, outbox, outros serviços: implementam as portas
+├── entrypoints/     ConnectRPC, Temporal, Kafka: chamam os casos de uso
+├── infrastructure/  Postgres, outbox, outros serviços: implementam as portas
 └── main             monta tudo
 ```
 
-Regra de dependência: `adapters → application → domain`. O domínio não importa nada de fora dele. A aplicação não importa framework, driver de banco nem os tipos gerados do `.proto`.
+Regra de dependência: `entrypoints` e `infrastructure` dependem de `application`, que depende de `domain`. Nunca o contrário. O domínio não importa nada de fora dele. A aplicação não importa framework, driver de banco nem os tipos gerados do `.proto`.
 
 Exemplo de caso de uso:
 

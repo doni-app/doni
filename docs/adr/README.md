@@ -85,16 +85,18 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 
 ## Nomes e convenções
 
-| Nº                                                           | Decisão                                         | Data       |
-| ------------------------------------------------------------ | ----------------------------------------------- | ---------- |
-| [0050](0050-organization-como-nome-da-entidade-no-codigo.md) | No código, a entidade se chama `organization`   | 2026-12-11 |
-| [0051](0051-ids-uuidv7.md)                                   | Ids em UUIDv7, com um tipo próprio por agregado | 2026-12-11 |
+| Nº                                                           | Decisão                                                                               | Data       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ---------- |
+| [0050](0050-organization-como-nome-da-entidade-no-codigo.md) | No código, a entidade se chama `organization`                                         | 2026-12-11 |
+| [0051](0051-ids-uuidv7.md)                                   | Ids em UUIDv7, com um tipo próprio por agregado                                       | 2026-12-11 |
+| [0052](0052-pastas-dentro-dos-servicos.md)                   | Pastas dentro dos serviços: `domain`, `application`, `entrypoints` e `infrastructure` | 2026-12-11 |
+| [0053](0053-convencoes-de-nomes.md)                          | Convenções de nomes no código                                                         | 2026-12-11 |
 
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
 
-- **Pastas, nomes e padrões** (em discussão): pastas por linguagem, convenções de nomes, factories, repositórios, erros, injeção de dependência.
+- **Padrões de código** (em discussão): factories, repositórios, transações, erros, injeção de dependência.
 - **App Expo:** um app com modo doador e modo entidade, ou dois apps.
 - **Canal da comunidade:** GitHub Discussions agora, Discord depois?
 - **Produto:** critérios de verificação das entidades; MFA obrigatório para colaboradores das entidades?
