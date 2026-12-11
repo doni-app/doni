@@ -19,6 +19,8 @@ Há dois tipos de evento: o de domínio, que o agregado usa para avisar o caso d
 ## Opções consideradas
 
 - Separar os tipos e publicar eventos completos, sem dados pessoais
+- Separar os tipos, sem dados pessoais, mas com atributos que não identificam a pessoa (por exemplo, o tamanho da família)
+- Dados pessoais no evento, criptografados com uma chave por pessoa (_crypto-shredding_)
 - O mesmo evento dentro e fora do serviço
 - Eventos magros (só ids)
 
@@ -29,15 +31,30 @@ Escolhida: **separar os dois tipos e publicar eventos completos, sem nenhum dado
 - **Evento de domínio:** um tipo interno do serviço (em `domain/`). Pode mudar à vontade.
 - **Evento de integração:** definido no `.proto`, publicado no tópico do contexto ([0009](0009-formato-dos-eventos.md)). Só alguns eventos de domínio viram de integração, por um tradutor no adaptador.
 - **Conteúdo:** o que os outros serviços precisam para reagir, sem chamar de volta. Por exemplo, `{ donation_id, organization_id, items: [{ sku, qty }], accepted_at }`.
-- **Dados pessoais:** nunca. Nada de nome, CPF, telefone, endereço ou foto de qualquer pessoa, só ids. Quem precisar do dado pessoal pede ao serviço dono, que controla o acesso e registra o log.
+- **Dados pessoais:** nunca. A regra vale para **pessoa física** (doador, voluntário, família, responsável por uma entidade): nada de nome, CPF, telefone, e-mail, endereço ou foto, só ids. Quem precisar do dado pessoal pede ao serviço dono, que confere a permissão ([0019](0019-openfga-para-permissoes.md)) e registra o acesso.
+- **Dados de instituição** (pessoa jurídica) não são dados pessoais e podem ir no evento: razão social, CNPJ, endereço da sede, telefone institucional.
+
+```
+OrganizationRegistered { organization_id, legal_name, cnpj, city, address, categories }   ✅
+BeneficiaryRegistered  { beneficiary_id, organization_id, registered_at }                  ✅
+DonationAccepted       { donation_id, donor_id, organization_id, items, accepted_at }      ✅
+DonationAccepted       { …, donor_name: "Marina", donor_phone: "…" }                       ❌
+```
 
 ### Consequências
 
 - Bom: refatorar o domínio não quebra os consumidores.
 - Bom: menos chamadas entre serviços.
 - Bom: apagar um dado pessoal a pedido é apagar no serviço dono, não em eventos espalhados.
-- Ruim: quem precisa de um dado pessoal (por exemplo, o notification, para enviar uma mensagem) faz uma chamada a mais.
+- Bom: o controle de acesso, o log de acesso e a criptografia por campo continuam valendo, porque o dado pessoal não sai do serviço dono.
+- Ruim: quem precisa de um dado pessoal (por exemplo, o notification, para enviar uma mensagem) faz uma chamada a mais e depende do serviço dono estar no ar.
+- Atenção: numa cidade pequena, um conjunto de atributos sem nome (bairro + composição da família) pode identificar uma pessoa. Por isso não entram nem esses atributos.
 
 ### Como confirmar
 
-- Revisão de todo `.proto` de evento de integração: nenhum campo de dado pessoal.
+- Revisão de todo `.proto` de evento de integração: nenhum campo de dado pessoal de pessoa física.
+
+## Mais informações
+
+- **Quando rever:** se o inventory precisar de números da família (por exemplo, tamanho e necessidades) para planejar o estoque, avaliar no marco do beneficiary (M2) incluir atributos que não identificam, com cada atributo justificado.
+- A criptografia com uma chave por pessoa foi descartada: cada consumidor precisaria acessar as chaves, complexo demais para o piloto.
