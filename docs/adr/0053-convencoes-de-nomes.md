@@ -38,17 +38,17 @@ Escolhida: **a tabela de convenções abaixo**.
 
 ### O costume de cada linguagem
 
-| O quê             | TypeScript                        | Go                                                           | Rust                             | Elixir                            |
-| ----------------- | --------------------------------- | ------------------------------------------------------------ | -------------------------------- | --------------------------------- |
-| Arquivo           | `publish-campaign.ts`             | `accept_donation.go`                                         | `schedule_pickup.rs`             | `send_message.ex`                 |
-| Caso de uso       | `class PublishCampaign`           | `type AcceptDonation struct`                                 | `struct SchedulePickup`          | `defmodule …Commands.SendMessage` |
-| Executar          | `execute(input)`                  | `Execute(ctx, in)`                                           | `execute(&self, input)`          | `execute(input)`                  |
-| Entrada e saída   | `PublishCampaignInput` / `Output` | `AcceptDonationInput` / `Output`                             | `SchedulePickupInput` / `Output` | `SendMessage.Input` / `Output`    |
-| Porta             | `interface`                       | `interface`                                                  | `trait`                          | behaviour com `@callback`         |
-| Adaptador         | `PostgresCampaignRepository`      | `postgres.DonationRepository` (o pacote já diz a tecnologia) | `PostgresPickupRepository`       | `…Postgres.MessageRepository`     |
-| Id                | `CampaignId`                      | `DonationID` (siglas em maiúsculas)                          | `struct PickupId(Uuid)`          | `@type id :: Ecto.UUID.t()`       |
-| Erro de domínio   | `CampaignNotDraftError`           | `ErrDonationNotPending`                                      | `PickupError::WindowClosed`      | `{:error, :conversation_closed}`  |
-| Variável ou campo | `organizationId`                  | `organizationID`                                             | `organization_id`                | `organization_id`                 |
+| O quê             | TypeScript                        | Go                                                           | Rust                                 | Elixir                            |
+| ----------------- | --------------------------------- | ------------------------------------------------------------ | ------------------------------------ | --------------------------------- |
+| Arquivo           | `publish-campaign.ts`             | `accept_donation.go`                                         | `schedule_collection.rs`             | `send_message.ex`                 |
+| Caso de uso       | `class PublishCampaign`           | `type AcceptDonation struct`                                 | `struct ScheduleCollection`          | `defmodule …Commands.SendMessage` |
+| Executar          | `execute(input)`                  | `Execute(ctx, in)`                                           | `execute(&self, input)`              | `execute(input)`                  |
+| Entrada e saída   | `PublishCampaignInput` / `Output` | `AcceptDonationInput` / `Output`                             | `ScheduleCollectionInput` / `Output` | `SendMessage.Input` / `Output`    |
+| Porta             | `interface`                       | `interface`                                                  | `trait`                              | behaviour com `@callback`         |
+| Adaptador         | `PostgresCampaignRepository`      | `postgres.DonationRepository` (o pacote já diz a tecnologia) | `PostgresCollectionRepository`       | `…Postgres.MessageRepository`     |
+| Id                | `CampaignId`                      | `DonationID` (siglas em maiúsculas)                          | `struct CollectionId(Uuid)`          | `@type id :: Ecto.UUID.t()`       |
+| Erro de domínio   | `CampaignNotDraftError`           | `ErrDonationNotPending`                                      | `CollectionError::WindowClosed`      | `{:error, :conversation_closed}`  |
+| Variável ou campo | `organizationId`                  | `organizationID`                                             | `organization_id`                    | `organization_id`                 |
 
 Sufixos de arquivo no TypeScript, no estilo do NestJS: `.handler.ts`, `.consumer.ts`, `.repository.ts`, `.reader.ts`, `.module.ts`, `.test.ts`.
 

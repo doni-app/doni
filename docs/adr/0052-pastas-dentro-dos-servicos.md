@@ -46,7 +46,7 @@ Por linguagem:
 | ------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | TypeScript (NestJS) | `apps/<serviço>/src/`                                  | pasta `commands/publish-campaign/` com `publish-campaign.ts`                                         | `publish-campaign.test.ts` na mesma pasta |
 | Go                  | `apps/<serviço>/internal/` (e `cmd/<serviço>/main.go`) | arquivo `command/accept_donation.go`; pacotes no singular (`command`, `query`, `port`, `entrypoint`) | `accept_donation_test.go` ao lado         |
-| Rust                | `apps/<serviço>/src/`                                  | arquivo `commands/schedule_pickup.rs`                                                                | `mod tests` no próprio arquivo            |
+| Rust                | `apps/<serviço>/src/`                                  | arquivo `commands/schedule_collection.rs`                                                            | `mod tests` no próprio arquivo            |
 | Elixir (Phoenix)    | `apps/<serviço>/lib/<serviço>/`                        | arquivo `commands/send_message.ex`                                                                   | `test/…/send_message_test.exs`            |
 
 ### Consequências

@@ -47,12 +47,12 @@ export class Campaign {
 }
 ```
 
-|            | Criar                                     | Reidratar                       |
-| ---------- | ----------------------------------------- | ------------------------------- |
-| TypeScript | `Campaign.create(...)`                    | `Campaign.rehydrate(...)`       |
-| Go         | `donation.New(...)`                       | `donation.Rehydrate(...)`       |
-| Rust       | `Pickup::schedule(...)` (nome do negócio) | `Pickup::from_snapshot(...)`    |
-| Elixir     | `Conversation.start(...)`                 | `Conversation.from_schema(...)` |
+|            | Criar                                         | Reidratar                        |
+| ---------- | --------------------------------------------- | -------------------------------- |
+| TypeScript | `Campaign.create(...)`                        | `Campaign.rehydrate(...)`        |
+| Go         | `donation.New(...)`                           | `donation.Rehydrate(...)`        |
+| Rust       | `Collection::schedule(...)` (nome do negócio) | `Collection::from_snapshot(...)` |
+| Elixir     | `Conversation.start(...)`                     | `Conversation.from_schema(...)`  |
 
 ### Consequências
 
