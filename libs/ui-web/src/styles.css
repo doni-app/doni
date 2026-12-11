@@ -1,0 +1,9 @@
+/* Estilos do @doni/ui-web. O app importa depois do Tailwind:
+ *
+ *   @import "tailwindcss";
+ *   @import "@doni/ui-web/styles.css";
+ */
+@import "@doni/tokens/theme.css";
+
+/* Faz o Tailwind procurar classes nos componentes deste pacote. */
+@source "./";

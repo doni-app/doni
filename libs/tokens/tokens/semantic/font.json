@@ -1,0 +1,17 @@
+{
+	"font": {
+		"$type": "fontFamily",
+		"display": {
+			"$value": "{typeface.bricolage-grotesque}",
+			"$description": "Títulos e números grandes"
+		},
+		"body": {
+			"$value": "{typeface.figtree}",
+			"$description": "Tudo que se lê"
+		},
+		"mono": {
+			"$value": "{typeface.ibm-plex-mono}",
+			"$description": "Só valores, códigos de recibo e CNPJ: a cara de livro de contas"
+		}
+	}
+}

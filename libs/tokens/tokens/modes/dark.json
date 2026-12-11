@@ -1,0 +1,69 @@
+{
+	"$description": "Tema escuro (nas telas do entregador; o design system o chama de \"modo rua\"). Só troca cores; o que não está aqui vem do tema claro. No tema escuro, a ação principal é ipê.",
+	"color": {
+		"$type": "color",
+		"bg": {
+			"$value": "{palette.tinta.780}"
+		},
+		"card": {
+			"$value": "{palette.tinta.730}"
+		},
+		"sunk": {
+			"$value": "{palette.tinta.690}"
+		},
+		"sunk2": {
+			"$value": "{palette.tinta.650}"
+		},
+		"line": {
+			"$value": "{palette.tinta.630}"
+		},
+		"line2": {
+			"$value": "{palette.tinta.540}"
+		},
+		"tx": {
+			"$value": "{palette.areia.40}"
+		},
+		"tx2": {
+			"$value": "{palette.tinta.130}"
+		},
+		"tx3": {
+			"$value": "{palette.tinta.250}"
+		},
+		"pet": {
+			"$value": "{palette.ipe.190}"
+		},
+		"pet-ink": {
+			"$value": "{palette.ipe.760}"
+		},
+		"pet2": {
+			"$value": "{palette.ipe.140}"
+		},
+		"pet-soft": {
+			"$value": "{palette.oliva.670}"
+		},
+		"ok": {
+			"$value": "{palette.verde.180}"
+		},
+		"ok-soft": {
+			"$value": "{palette.verde.680}"
+		},
+		"bad": {
+			"$value": "{palette.vermelho.210}"
+		},
+		"bad-soft": {
+			"$value": "{palette.vermelho.700}"
+		},
+		"info": {
+			"$value": "{palette.azul.200}"
+		},
+		"info-soft": {
+			"$value": "{palette.azul.690}"
+		},
+		"warn": {
+			"$value": "{palette.ipe.120}"
+		},
+		"warn-soft": {
+			"$value": "{palette.ipe.680}"
+		}
+	}
+}

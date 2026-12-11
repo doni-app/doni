@@ -1,0 +1,277 @@
+{
+	"text": {
+		"$type": "typography",
+		"d1": {
+			"$value": {
+				"fontFamily": "{font.display}",
+				"fontSize": {
+					"value": 60,
+					"unit": "px"
+				},
+				"fontWeight": 800,
+				"lineHeight": 1.08,
+				"letterSpacing": {
+					"value": -2.1,
+					"unit": "px"
+				}
+			},
+			"$description": "Número de destaque (1.284)"
+		},
+		"d2": {
+			"$value": {
+				"fontFamily": "{font.display}",
+				"fontSize": {
+					"value": 40,
+					"unit": "px"
+				},
+				"fontWeight": 800,
+				"lineHeight": 1.08,
+				"letterSpacing": {
+					"value": -1.2,
+					"unit": "px"
+				}
+			},
+			"$description": "Valor grande (R$ 50)"
+		},
+		"d3": {
+			"$value": {
+				"fontFamily": "{font.display}",
+				"fontSize": {
+					"value": 28,
+					"unit": "px"
+				},
+				"fontWeight": 800,
+				"lineHeight": 1.08,
+				"letterSpacing": {
+					"value": -0.56,
+					"unit": "px"
+				}
+			},
+			"$description": "Valor médio (38 kg)"
+		},
+		"h1": {
+			"$value": {
+				"fontFamily": "{font.display}",
+				"fontSize": {
+					"value": 30,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.08,
+				"letterSpacing": {
+					"value": -0.6,
+					"unit": "px"
+				}
+			},
+			"$description": "Título da tela"
+		},
+		"h2": {
+			"$value": {
+				"fontFamily": "{font.display}",
+				"fontSize": {
+					"value": 22,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.08,
+				"letterSpacing": {
+					"value": -0.44,
+					"unit": "px"
+				}
+			},
+			"$description": "Título de seção"
+		},
+		"h3": {
+			"$value": {
+				"fontFamily": "{font.display}",
+				"fontSize": {
+					"value": 17,
+					"unit": "px"
+				},
+				"fontWeight": 600,
+				"lineHeight": 1.08,
+				"letterSpacing": {
+					"value": -0.085,
+					"unit": "px"
+				}
+			},
+			"$description": "Título de item"
+		},
+		"b1": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 16,
+					"unit": "px"
+				},
+				"fontWeight": 400,
+				"lineHeight": 1.5,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Texto principal"
+		},
+		"b2": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 14,
+					"unit": "px"
+				},
+				"fontWeight": 400,
+				"lineHeight": 1.45,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Texto secundário"
+		},
+		"b3": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 12.5,
+					"unit": "px"
+				},
+				"fontWeight": 400,
+				"lineHeight": 1.4,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Legenda"
+		},
+		"eb": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 12,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.2,
+				"letterSpacing": {
+					"value": 0.72,
+					"unit": "px"
+				}
+			},
+			"$description": "Sobretítulo, em maiúsculas"
+		},
+		"mono": {
+			"$value": {
+				"fontFamily": "{font.mono}",
+				"fontSize": {
+					"value": 14,
+					"unit": "px"
+				},
+				"fontWeight": 500,
+				"lineHeight": 1.45,
+				"letterSpacing": {
+					"value": -0.14,
+					"unit": "px"
+				}
+			},
+			"$description": "Valores e códigos"
+		},
+		"control": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 15.5,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.2,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Texto do botão"
+		},
+		"control-sm": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 14,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.2,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Texto do botão pequeno"
+		},
+		"control-xs": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 13,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.2,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Texto do botão mínimo"
+		},
+		"label": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 13.5,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.3,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Rótulo de campo"
+		},
+		"hint": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 13,
+					"unit": "px"
+				},
+				"fontWeight": 600,
+				"lineHeight": 1.4,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Mensagem de erro do campo"
+		},
+		"badge": {
+			"$value": {
+				"fontFamily": "{font.body}",
+				"fontSize": {
+					"value": 12,
+					"unit": "px"
+				},
+				"fontWeight": 700,
+				"lineHeight": 1.2,
+				"letterSpacing": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Texto do selo de status"
+		}
+	}
+}

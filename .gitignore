@@ -10,6 +10,7 @@ dist/
 out-tsc/
 tmp/
 coverage/
+storybook-static/
 *.tsbuildinfo
 
 # Segredos e variáveis de ambiente (o exemplo vai para o git)

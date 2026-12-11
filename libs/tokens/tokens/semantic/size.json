@@ -1,0 +1,86 @@
+{
+	"spacing": {
+		"$type": "dimension",
+		"$description": "A base é 4 px (a escala padrão do Tailwind). Estes são os tamanhos com nome.",
+		"screen": {
+			"$value": {
+				"value": 20,
+				"unit": "px"
+			},
+			"$description": "Margem da tela"
+		},
+		"block": {
+			"$value": {
+				"value": 14,
+				"unit": "px"
+			},
+			"$description": "Espaço entre blocos"
+		},
+		"touch": {
+			"$value": {
+				"value": 44,
+				"unit": "px"
+			},
+			"$description": "Alvo de toque mínimo"
+		},
+		"control": {
+			"$value": {
+				"value": 52,
+				"unit": "px"
+			},
+			"$description": "Altura do botão"
+		},
+		"control-sm": {
+			"$value": {
+				"value": 40,
+				"unit": "px"
+			},
+			"$description": "Altura do botão pequeno"
+		},
+		"control-xs": {
+			"$value": {
+				"value": 32,
+				"unit": "px"
+			},
+			"$description": "Altura do botão mínimo"
+		},
+		"field": {
+			"$value": {
+				"value": 52,
+				"unit": "px"
+			},
+			"$description": "Altura do campo"
+		}
+	},
+	"radius": {
+		"$type": "dimension",
+		"field": {
+			"$value": {
+				"value": 14,
+				"unit": "px"
+			},
+			"$description": "Campo"
+		},
+		"card": {
+			"$value": {
+				"value": 18,
+				"unit": "px"
+			},
+			"$description": "Card e lista"
+		},
+		"sheet": {
+			"$value": {
+				"value": 28,
+				"unit": "px"
+			},
+			"$description": "Folha inferior"
+		},
+		"pill": {
+			"$value": {
+				"value": 9999,
+				"unit": "px"
+			},
+			"$description": "Botão e chip"
+		}
+	}
+}

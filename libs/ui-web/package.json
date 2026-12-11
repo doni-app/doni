@@ -1,0 +1,87 @@
+{
+	"name": "@doni/ui-web",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Componentes do Doni para a web (React, Tailwind 4, Base UI).",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./styles.css": "./src/styles.css",
+		"./fonts": "./src/fonts.ts"
+	},
+	"scripts": {
+		"storybook": "storybook dev --port 6006 --no-open",
+		"build-storybook": "storybook build --output-dir storybook-static",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@base-ui/react": "catalog:",
+		"@doni/tokens": "workspace:*",
+		"@fontsource-variable/bricolage-grotesque": "catalog:",
+		"@fontsource-variable/figtree": "catalog:",
+		"@fontsource/ibm-plex-mono": "catalog:",
+		"class-variance-authority": "catalog:",
+		"clsx": "catalog:",
+		"lucide-react": "catalog:",
+		"tailwind-merge": "catalog:"
+	},
+	"peerDependencies": {
+		"react": "catalog:",
+		"react-dom": "catalog:"
+	},
+	"devDependencies": {
+		"@storybook/addon-a11y": "catalog:",
+		"@storybook/addon-docs": "catalog:",
+		"@storybook/addon-vitest": "catalog:",
+		"@storybook/react-vite": "catalog:",
+		"@tailwindcss/vite": "catalog:",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@vitejs/plugin-react": "catalog:",
+		"@vitest/browser": "catalog:",
+		"@vitest/browser-playwright": "catalog:",
+		"playwright": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"storybook": "catalog:",
+		"tailwindcss": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	},
+	"nx": {
+		"name": "ui-web",
+		"tags": [
+			"type:lib"
+		],
+		"targets": {
+			"build-storybook": {
+				"cache": true,
+				"dependsOn": [
+					"^build"
+				],
+				"outputs": [
+					"{projectRoot}/storybook-static"
+				]
+			},
+			"storybook": {
+				"dependsOn": [
+					"^build"
+				]
+			},
+			"test": {
+				"cache": true,
+				"dependsOn": [
+					"^build"
+				]
+			},
+			"typecheck": {
+				"dependsOn": [
+					"^build"
+				]
+			}
+		}
+	}
+}

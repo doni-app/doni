@@ -1,0 +1,59 @@
+{
+	"name": "@doni/tokens",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Tokens de design do Doni: cores, fontes, tamanhos e movimento.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/tokens.d.ts",
+			"default": "./dist/tokens.js"
+		},
+		"./theme.css": "./dist/theme.css"
+	},
+	"scripts": {
+		"build": "node src/build.ts",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"style-dictionary": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"nx": {
+		"name": "tokens",
+		"tags": [
+			"type:lib"
+		],
+		"targets": {
+			"build": {
+				"cache": true,
+				"inputs": [
+					"{projectRoot}/tokens/**/*.json",
+					"{projectRoot}/src/build.ts",
+					"{projectRoot}/package.json"
+				],
+				"outputs": [
+					"{projectRoot}/dist"
+				]
+			},
+			"test": {
+				"cache": true,
+				"dependsOn": [
+					"build"
+				],
+				"inputs": [
+					"{projectRoot}/src/**/*.test.ts",
+					"{projectRoot}/dist/**/*"
+				]
+			},
+			"typecheck": {
+				"dependsOn": [
+					"build"
+				]
+			}
+		}
+	}
+}

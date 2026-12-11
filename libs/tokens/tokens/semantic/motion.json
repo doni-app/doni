@@ -1,0 +1,45 @@
+{
+	"duration": {
+		"$type": "duration",
+		"$description": "Tudo desliga com \"reduzir movimento\".",
+		"fast": {
+			"$value": {
+				"value": 150,
+				"unit": "ms"
+			},
+			"$description": "Toque, chip, switch"
+		},
+		"normal": {
+			"$value": {
+				"value": 300,
+				"unit": "ms"
+			},
+			"$description": "Troca de aba, entrada de lista"
+		},
+		"slow": {
+			"$value": {
+				"value": 500,
+				"unit": "ms"
+			},
+			"$description": "Folha inferior"
+		},
+		"slower": {
+			"$value": {
+				"value": 1000,
+				"unit": "ms"
+			},
+			"$description": "Meta enchendo, recibo carimbando"
+		}
+	},
+	"ease": {
+		"$type": "cubicBezier",
+		"standard": {
+			"$value": [0.25, 0.8, 0.25, 1],
+			"$description": "Curva padrão"
+		},
+		"spring": {
+			"$value": [0.3, 1.4, 0.6, 1],
+			"$description": "Mola: só no carimbo \"entregue\" e no toast"
+		}
+	}
+}

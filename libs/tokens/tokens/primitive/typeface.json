@@ -1,0 +1,20 @@
+{
+	"typeface": {
+		"$description": "Famílias de fonte. Na web vêm do Fontsource (as versões variáveis têm \"Variable\" no nome).",
+		"$type": "fontFamily",
+		"bricolage-grotesque": {
+			"$value": [
+				"Bricolage Grotesque Variable",
+				"Bricolage Grotesque",
+				"system-ui",
+				"sans-serif"
+			]
+		},
+		"figtree": {
+			"$value": ["Figtree Variable", "Figtree", "system-ui", "sans-serif"]
+		},
+		"ibm-plex-mono": {
+			"$value": ["IBM Plex Mono", "ui-monospace", "monospace"]
+		}
+	}
+}

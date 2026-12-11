@@ -1,0 +1,13 @@
+/* A ordem que o NativeWind 5 pede. As utilities entram sem @layer: o react-native-web
+ * põe estilos próprios fora de camadas, e CSS fora de camada sempre ganha de CSS em camada.
+ * Sem isto, `bg-pet` e `flex-row` perderiam para os padrões do react-native-web. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+@import "@doni/tokens/theme.css";
+@source "../src";
+
+html {
+	background: var(--color-bg);
+}

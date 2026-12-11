@@ -1,0 +1,141 @@
+{
+	"color": {
+		"$type": "color",
+		"bg": {
+			"$value": "{palette.areia.30}",
+			"$description": "Fundo do app. Papel quente, nada de branco puro no fundo"
+		},
+		"card": {
+			"$value": "{palette.branco}",
+			"$description": "Cards e folhas"
+		},
+		"sunk": {
+			"$value": "{palette.areia.50}",
+			"$description": "Áreas rebaixadas"
+		},
+		"sunk2": {
+			"$value": "{palette.areia.80}",
+			"$description": "Áreas mais rebaixadas: barra de meta, avatar"
+		},
+		"line": {
+			"$value": "{palette.areia.100}",
+			"$description": "Bordas de 1 px"
+		},
+		"line2": {
+			"$value": "{palette.areia.180}",
+			"$description": "Bordas de campo"
+		},
+		"tx": {
+			"$value": "{palette.tinta.750}",
+			"$description": "Texto principal"
+		},
+		"tx2": {
+			"$value": "{palette.tinta.580}",
+			"$description": "Texto secundário"
+		},
+		"tx3": {
+			"$value": "{palette.tinta.480}",
+			"$description": "Legendas"
+		},
+		"pet": {
+			"$value": "{palette.petroleo.620}",
+			"$description": "Petróleo age: botão principal, links"
+		},
+		"pet-ink": {
+			"$value": "{palette.branco}",
+			"$description": "Texto sobre petróleo"
+		},
+		"pet2": {
+			"$value": "{palette.petroleo.680}",
+			"$description": "Petróleo pressionado"
+		},
+		"pet-soft": {
+			"$value": "{palette.petroleo.70}",
+			"$description": "Selo, aba ativa"
+		},
+		"ipe": {
+			"$value": "{palette.ipe.190}",
+			"$description": "Ipê celebra: Doar, metas, destaque. Nunca é texto"
+		},
+		"ipe-ink": {
+			"$value": "{palette.ipe.760}",
+			"$description": "Texto sobre ipê"
+		},
+		"ipe-soft": {
+			"$value": "{palette.ipe.40}",
+			"$description": "Banner, aviso leve"
+		},
+		"ok": {
+			"$value": "{palette.verde.480}",
+			"$description": "Entregue, aprovado. Sempre com ícone e texto"
+		},
+		"ok-soft": {
+			"$value": "{palette.verde.60}",
+			"$description": "Fundo de ok"
+		},
+		"warn": {
+			"$value": "{palette.ambar.490}",
+			"$description": "Pendente. Sempre com ícone e texto"
+		},
+		"warn-soft": {
+			"$value": "{palette.ipe.40}",
+			"$description": "Fundo de warn"
+		},
+		"bad": {
+			"$value": "{palette.vermelho.470}",
+			"$description": "Erro, recusado. Sempre com ícone e texto"
+		},
+		"bad-soft": {
+			"$value": "{palette.vermelho.70}",
+			"$description": "Fundo de bad"
+		},
+		"info": {
+			"$value": "{palette.azul.500}",
+			"$description": "Em rota, informativo. Sempre com ícone e texto"
+		},
+		"info-soft": {
+			"$value": "{palette.azul.60}",
+			"$description": "Fundo de info"
+		},
+		"food": {
+			"$value": "{palette.ambar.470}",
+			"$description": "Categoria alimento. Sempre com ícone"
+		},
+		"food-soft": {
+			"$value": "{palette.ambar.50}",
+			"$description": "Fundo de food"
+		},
+		"hyg": {
+			"$value": "{palette.azul.500}",
+			"$description": "Categoria higiene. Sempre com ícone"
+		},
+		"hyg-soft": {
+			"$value": "{palette.azul.60}",
+			"$description": "Fundo de hyg"
+		},
+		"clo": {
+			"$value": "{palette.roxo.510}",
+			"$description": "Categoria roupa. Sempre com ícone"
+		},
+		"clo-soft": {
+			"$value": "{palette.roxo.70}",
+			"$description": "Fundo de clo"
+		},
+		"pix": {
+			"$value": "{palette.turquesa.490}",
+			"$description": "Dinheiro e Pix. Sempre com ícone"
+		},
+		"pix-soft": {
+			"$value": "{palette.turquesa.60}",
+			"$description": "Fundo de pix"
+		},
+		"care": {
+			"$value": "{palette.rosa.470}",
+			"$description": "Categoria saúde e cuidado. Sempre com ícone"
+		},
+		"care-soft": {
+			"$value": "{palette.rosa.60}",
+			"$description": "Fundo de care"
+		}
+	}
+}

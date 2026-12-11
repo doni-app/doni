@@ -1,0 +1,25 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"outDir": "out-tsc",
+		"tsBuildInfoFile": "out-tsc/tsconfig.tsbuildinfo",
+		"rootDir": ".",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
+		"lib": ["es2022", "dom", "dom.iterable"],
+		"types": ["vite/client", "node"]
+	},
+	"include": [
+		"src/**/*.ts",
+		"src/**/*.tsx",
+		".storybook/**/*.ts",
+		".storybook/**/*.tsx",
+		"vite.config.ts"
+	],
+	"references": [
+		{
+			"path": "../tokens"
+		}
+	]
+}

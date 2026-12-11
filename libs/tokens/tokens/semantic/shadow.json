@@ -1,0 +1,84 @@
+{
+	"shadow": {
+		"$type": "shadow",
+		"$description": "Cards não têm sombra. Sombra só no que flutua.",
+		"sheet": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [0.0745, 0.149, 0.1686],
+					"alpha": 0.18
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": -16,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 40,
+					"unit": "px"
+				},
+				"spread": {
+					"value": 0,
+					"unit": "px"
+				}
+			},
+			"$description": "Folha inferior"
+		},
+		"toast": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [0.0745, 0.149, 0.1686],
+					"alpha": 0.55
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 12,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 30,
+					"unit": "px"
+				},
+				"spread": {
+					"value": -12,
+					"unit": "px"
+				}
+			},
+			"$description": "Aviso flutuante"
+		},
+		"doar": {
+			"$value": {
+				"color": {
+					"colorSpace": "srgb",
+					"components": [0.9608, 0.7059, 0.0],
+					"alpha": 0.8
+				},
+				"offsetX": {
+					"value": 0,
+					"unit": "px"
+				},
+				"offsetY": {
+					"value": 6,
+					"unit": "px"
+				},
+				"blur": {
+					"value": 16,
+					"unit": "px"
+				},
+				"spread": {
+					"value": -6,
+					"unit": "px"
+				}
+			},
+			"$description": "Botão Doar da barra inferior"
+		}
+	}
+}

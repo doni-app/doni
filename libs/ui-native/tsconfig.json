@@ -1,0 +1,26 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"outDir": "out-tsc",
+		"tsBuildInfoFile": "out-tsc/tsconfig.tsbuildinfo",
+		"rootDir": ".",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
+		"lib": ["es2022", "dom", "dom.iterable"],
+		"types": ["vite/client", "node", "nativewind/types"],
+		// Só confere os tipos. Sem gerar .d.ts: os tipos do React Native nas histórias
+		// não podem ser nomeados fora do pacote (erro TS2883). Por isso o typecheck
+		// deste projeto é `tsc --build`, sem `--emitDeclarationOnly` (veja package.json).
+		"noEmit": true,
+		"emitDeclarationOnly": false
+	},
+	"include": [
+		"src/**/*.ts",
+		"src/**/*.tsx",
+		".storybook/**/*.ts",
+		".storybook/**/*.tsx",
+		"vite.config.ts"
+	],
+	"references": [{ "path": "../tokens" }]
+}
