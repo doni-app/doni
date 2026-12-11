@@ -1,0 +1,16 @@
+# Onde ficam os projetos do monorepo.
+packages:
+  - apps/*
+  - libs/*
+
+# Só instala versões publicadas há pelo menos 3 dias (4320 minutos).
+# Protege contra pacotes adulterados, que costumam ser descobertos em poucos dias.
+minimumReleaseAge: 4320
+
+# Pacotes que podem rodar scripts na instalação (true) ou que ficam bloqueados (false).
+# Sem entrada aqui, a instalação para e pede uma decisão.
+allowBuilds:
+  # Só baixa o cliente do Nx Cloud, que ainda não usamos (passo 6).
+  nx: false
+  # Roda `lefthook install`, que liga os hooks do git de quem instalou (pula no CI).
+  lefthook: true

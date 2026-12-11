@@ -1,0 +1,29 @@
+# Dependências
+node_modules/
+
+# Nx (cache e dados locais)
+.nx/cache
+.nx/workspace-data
+
+# Saídas de build e testes
+dist/
+out-tsc/
+tmp/
+coverage/
+*.tsbuildinfo
+
+# Segredos e variáveis de ambiente (o exemplo vai para o git)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

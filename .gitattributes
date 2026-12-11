@@ -1,0 +1,18 @@
+# Texto sempre com fim de linha LF, inclusive no Windows.
+* text=auto eol=lf
+
+# Binários: o git não tenta mostrar diff nem converter.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# Arquivos gerados: o GitHub esconde o diff nos PRs.
+pnpm-lock.yaml linguist-generated=true -diff

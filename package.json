@@ -1,0 +1,27 @@
+{
+	"name": "@doni/source",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Plataforma de doações de código aberto para Marcelândia e Sinop (MT).",
+	"license": "AGPL-3.0-or-later",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/doni-app/doni.git"
+	},
+	"type": "module",
+	"packageManager": "pnpm@12.28.0",
+	"engines": {
+		"node": ">=26.15.0"
+	},
+	"scripts": {},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"@commitlint/cli": "21.3.0",
+		"@commitlint/config-conventional": "21.3.0",
+		"@commitlint/config-nx-scopes": "21.3.0",
+		"@nx/js": "24.1.1",
+		"lefthook": "2.3.2",
+		"nx": "24.1.1",
+		"typescript": "6.0.3"
+	}
+}

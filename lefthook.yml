@@ -1,0 +1,16 @@
+# Hooks do git (https://lefthook.dev). Instalados sozinhos no `pnpm install`.
+# Os comandos chamam node_modules/.bin direto, para não depender do pnpm no PATH
+# (por exemplo, ao commitar pela interface do editor).
+
+# Antes do commit: Biome formata e confere só os arquivos que estão no commit.
+pre-commit:
+  jobs:
+    - name: biome
+      run: node_modules/.bin/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
+      stage_fixed: true
+
+# Depois de escrever a mensagem: commitlint confere o formato.
+commit-msg:
+  jobs:
+    - name: commitlint
+      run: node_modules/.bin/commitlint --edit {1}
