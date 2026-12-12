@@ -1,0 +1,55 @@
+---
+
+status: aceita
+date: 2026-12-11
+---
+
+# Ambiente local com tasks do mise, por perfis, num terminal só
+
+## Contexto e problema
+
+O ambiente local usa Tilt e kind, por perfis ([0027](0027-tilt-e-kind-no-ambiente-local.md)). Faltava decidir o comando para subir tudo, quais perfis existem e como a web e o app entram.
+
+## Opções consideradas
+
+- Tasks do mise
+- `pnpm dev` com um script TypeScript
+- Makefile ou `just`
+
+## Decisão
+
+Escolhida: **tasks do mise**. As flags ficam declaradas no arquivo da task, e o mise gera o `--help` e o autocompletar. A task só monta os argumentos e chama o Tilt. A ordem de subida fica no `Tiltfile`.
+
+```bash
+mise run dev                          # perfil padrão, mantém os dados
+mise run dev --seed                   # sobe e cria os dados de exemplo que faltam
+mise run dev --profile doacao         # liga só o que a doação precisa
+mise run dev --only identity,campaign # só esses serviços (+ a infra deles)
+mise run dev --reset --seed           # apaga o cluster e começa do zero
+mise run dev --web --app              # sobe também a web e o app
+mise run dev:stop                     # pausa tudo
+mise run dev:app                      # opcional: Expo à parte, com os atalhos de teclado
+mise run seed                         # roda o seed com tudo já de pé
+```
+
+Perfis:
+
+| Perfil          | Liga                                                                      |
+| --------------- | ------------------------------------------------------------------------- |
+| `infra`         | Postgres, Kafka e Debezium, Zitadel, OpenFGA, Envoy Gateway, Grafana LGTM |
+| `base` (padrão) | `infra` + identity + organization                                         |
+| `doacao`        | `base` + inventory, donation, payment, Temporal                           |
+| `tudo`          | todos os serviços                                                         |
+
+A web e o app rodam fora do cluster, no computador, como recursos locais do Tilt (`local_resource`). Tudo aparece num terminal só, com os logs separados na tela do Tilt.
+
+### Consequências
+
+- Bom: um comando para subir tudo, e um terminal só.
+- Bom: o mise garante as versões de `kind`, `tilt`, `kubectl` e `helm`.
+- Atenção: o Docker (ou Podman) é a única coisa que cada dev instala à mão.
+- Aceito: tasks do mise são menos conhecidas que `pnpm dev` ou `make`. Num projeto de aprendizagem, a familiaridade não pesou.
+
+## Mais informações
+
+- O consumo de RAM de cada perfil é medido quando o ambiente estiver montado. Com tudo ligado, uns 16 GB ([0027](0027-tilt-e-kind-no-ambiente-local.md)).

@@ -118,6 +118,51 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0068](0068-seis-componentes-base.md)                | Seis componentes base, na web e no app                                  | 2026-12-11 |
 | [0069](0069-catalogo-do-pnpm.md)                     | Versões compartilhadas pelo catálogo do pnpm                            | 2026-12-11 |
 
+## Contratos (passo 5)
+
+| Nº                                                      | Decisão                                                                                | Data       |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------- |
+| [0070](0070-contratos-numa-lib-so.md)                   | Contratos numa lib só: `libs/contracts`                                                | 2026-12-11 |
+| [0071](0071-codigo-gerado-dos-contratos-fora-do-git.md) | Código gerado dos contratos fica fora do git                                           | 2026-12-11 |
+| [0072](0072-plugins-do-buf-locais.md)                   | Plugins do buf rodam localmente                                                        | 2026-12-11 |
+| [0073](0073-service-interno-separado.md)                | RPCs internos num service separado: `<Contexto>InternalService`                        | 2026-12-11 |
+| [0074](0074-mensagens-de-validacao-em-pt-br.md)         | Mensagens de validação em PT-BR: CEL nas regras de negócio, mapa por ruleId nas padrão | 2026-12-11 |
+| [0075](0075-lint-e-breaking-do-buf.md)                  | `buf lint` STANDARD e `buf breaking` WIRE_JSON                                         | 2026-12-11 |
+
+## Serviços: base comum
+
+| Nº                                                       | Decisão                                                                    | Data       |
+| -------------------------------------------------------- | -------------------------------------------------------------------------- | ---------- |
+| [0076](0076-esqueletos-dos-servicos-antes-das-issues.md) | Esqueletos de todos os serviços antes de distribuir as issues              | 2026-12-11 |
+| [0077](0077-nx-para-go-rust-e-elixir.md)                 | Nx com o plugin `@nx-go/nx-go` no Go e targets simples no Rust e no Elixir | 2026-12-11 |
+| [0078](0078-consumo-de-eventos-com-inbox-e-dlq.md)       | Consumo de eventos: inbox, três tentativas e DLQ                           | 2026-12-11 |
+| [0079](0079-health-check-http.md)                        | Health check por HTTP: `/livez` e `/readyz`                                | 2026-12-11 |
+| [0080](0080-configuracao-por-variaveis-de-ambiente.md)   | Configuração só por variáveis de ambiente, conferidas na partida           | 2026-12-11 |
+| [0081](0081-logs-em-json-sem-dados-pessoais.md)          | Logs em JSON no stdout, com trace_id e sem dados pessoais                  | 2026-12-11 |
+| [0082](0082-um-dockerfile-com-estagios-dev-e-prod.md)    | Um Dockerfile por serviço, com estágios `dev` e `prod`; imagens distroless | 2026-12-11 |
+| [0083](0083-servicos-validam-o-jwt.md)                   | Os serviços também validam o JWT                                           | 2026-12-11 |
+
+## Ambiente local
+
+| Nº                                                   | Decisão                                                                          | Data       |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------- | ---------- |
+| [0084](0084-ambiente-local-com-tasks-do-mise.md)     | Ambiente local com tasks do mise, por perfis, num terminal só                    | 2026-12-11 |
+| [0085](0085-dados-locais-dentro-do-kind.md)          | Dados locais ficam dentro do kind; `--reset` recria o cluster                    | 2026-12-11 |
+| [0086](0086-seeds-pelos-rpcs.md)                     | Seeds pelos próprios RPCs, idempotentes, com datas a partir do início do comando | 2026-12-11 |
+| [0087](0087-zitadel-com-opentofu-e-logins-locais.md) | Zitadel configurado com OpenTofu, com logins padrão só no local                  | 2026-12-11 |
+
+## Serviços em TypeScript
+
+| Nº                                            | Decisão                                                          | Data       |
+| --------------------------------------------- | ---------------------------------------------------------------- | ---------- |
+| [0088](0088-nestjs-12-sobre-fastify.md)       | NestJS 12 sobre Fastify, com o Connect como plugin               | 2026-12-11 |
+| [0089](0089-injecao-sem-metadata-de-tipos.md) | NestJS sem `emitDecoratorMetadata`: toda injeção por token       | 2026-12-11 |
+| [0090](0090-build-com-tsc-e-pnpm-deploy.md)   | Serviços TS compilados com `tsc` e empacotados com `pnpm deploy` | 2026-12-11 |
+| [0091](0091-pg-e-drizzle-1-0.md)              | Banco no TS: driver `pg` e Drizzle 1.0                           | 2026-12-11 |
+| [0092](0092-cliente-kafka-platformatic.md)    | Cliente Kafka no TS: `@platformatic/kafka`                       | 2026-12-11 |
+| [0093](0093-logs-com-pino.md)                 | Logs no TS com pino                                              | 2026-12-11 |
+| [0094](0094-config-com-zod.md)                | Conferência da configuração no TS com Zod                        | 2026-12-11 |
+
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
