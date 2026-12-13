@@ -58,5 +58,5 @@ Por linguagem:
 
 ## Mais informações
 
-- No Rust, `domain` e `application` podem virar crates próprias, para o compilador impedir imports proibidos. Decidir no marco do Rust (M4).
+- No Rust, `domain` e `application` podem virar crates próprias, para o compilador impedir imports proibidos. Decidido: um crate por camada ([0106](0106-crates-por-camada-no-rust.md)).
 - Nomes de arquivos e tipos: [0053](0053-convencoes-de-nomes.md).

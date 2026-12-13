@@ -176,6 +176,22 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0101](0101-config-go-com-caarlos0-env.md) | Conferência da configuração no Go com `caarlos0/env`                      | 2026-12-13 |
 | [0102](0102-jwt-go-com-jwx.md)             | Validação do JWT no Go com `lestrrat-go/jwx`                              | 2026-12-13 |
 
+## Serviços em Rust (código no M4)
+
+| Nº                                                     | Decisão                                                                     | Data       |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- | ---------- |
+| [0103](0103-rust-no-mise-e-workspace-cargo-na-raiz.md) | Rust no mise da raiz, com um workspace Cargo na raiz                        | 2026-12-13 |
+| [0104](0104-connect-rust-no-logistics.md)              | O logistics fala Connect, com connect-rust                                  | 2026-12-13 |
+| [0105](0105-codigo-rust-gerado-pelo-buf.md)            | Código Rust gerado pelo `buf generate`, com plugins locais                  | 2026-12-13 |
+| [0106](0106-crates-por-camada-no-rust.md)              | No Rust, um crate por camada                                                | 2026-12-13 |
+| [0107](0107-erros-no-rust-com-thiserror.md)            | Erros no Rust: `thiserror` no domínio e na aplicação, `anyhow` só no `main` | 2026-12-13 |
+| [0108](0108-pasta-sqlx-no-git.md)                      | A pasta `.sqlx/` do SQLx vai para o git                                     | 2026-12-13 |
+| [0109](0109-cliente-kafka-rdkafka.md)                  | Cliente Kafka no Rust: `rdkafka`                                            | 2026-12-13 |
+| [0110](0110-logs-no-rust-com-tracing.md)               | Logs e rastros no Rust com `tracing`                                        | 2026-12-13 |
+| [0111](0111-config-no-rust-com-config.md)              | Configuração no Rust com o crate `config`                                   | 2026-12-13 |
+| [0112](0112-jwt-no-rust-com-jsonwebtoken.md)           | Validação do JWT no Rust com `jsonwebtoken` e um cache de chaves no kit     | 2026-12-13 |
+| [0113](0113-lint-e-testes-no-rust.md)                  | Lint e testes no Rust: rustfmt, clippy, fakes à mão e Testcontainers        | 2026-12-13 |
+
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.

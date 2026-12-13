@@ -24,7 +24,7 @@ Escolhida: **as 4, por etapas**: TypeScript (NestJS) e Go desde a fundação; Ru
 ### Consequências
 
 - Bom: cada linguagem entra quando o seu serviço começa.
-- Atenção: Rust e Elixir falam gRPC e validam à mão ([0008](0008-protovalidate-para-validacao.md)).
+- Atenção: Rust e Elixir falam gRPC e validam à mão ([0008](0008-protovalidate-para-validacao.md)). O Rust passou a falar Connect: [0104](0104-connect-rust-no-logistics.md).
 
 ## Mais informações
 
