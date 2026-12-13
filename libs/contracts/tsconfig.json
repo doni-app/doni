@@ -4,7 +4,7 @@
 		"outDir": "out-tsc",
 		"tsBuildInfoFile": "out-tsc/tsconfig.tsbuildinfo",
 		"rootDir": ".",
-		"types": []
+		"types": ["node"]
 	},
-	"include": ["src/**/*.ts", "gen/ts/**/*.ts"]
+	"include": ["src/**/*.ts", "gen/ts/**/*.ts", "scripts/**/*.ts"]
 }

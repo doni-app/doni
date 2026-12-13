@@ -14,13 +14,16 @@
 	"scripts": {
 		"generate": "buf generate",
 		"lint-proto": "buf lint && buf format --diff --exit-code",
+		"validate-asyncapi": "node scripts/validate-asyncapi.ts",
 		"test": "vitest run && go test ./..."
 	},
 	"dependencies": {
 		"@bufbuild/protobuf": "catalog:"
 	},
 	"devDependencies": {
+		"@asyncapi/parser": "catalog:",
 		"@bufbuild/protoc-gen-es": "catalog:",
+		"@types/node": "catalog:",
 		"@bufbuild/protovalidate": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
@@ -51,6 +54,13 @@
 					"{projectRoot}/proto/**/*.proto",
 					"{projectRoot}/buf.yaml",
 					"{projectRoot}/buf.lock"
+				]
+			},
+			"validate-asyncapi": {
+				"cache": true,
+				"inputs": [
+					"{projectRoot}/asyncapi.yaml",
+					"{projectRoot}/scripts/validate-asyncapi.ts"
 				]
 			},
 			"build": {
