@@ -25,7 +25,7 @@ Escolhida:
 - **Cada esqueleto tem:** as pastas do [0052](0052-pastas-dentro-dos-servicos.md), o projeto Nx, lint e format da linguagem, health check, um teste que roda, Dockerfile, configuração por variáveis de ambiente, logs e OTel.
 - **Um caso de uso modelo completo por linguagem**, para copiar:
   - TS, no identity: `UpdateProfile` (comando) e `GetMe` (consulta), do RPC à outbox, com teste de integração.
-  - Go: o modelo de consumidor de evento (inbox, tentativas e DLQ).
+  - Go, no notification: consome `UserRegistered` e cria uma notificação de boas-vindas pendente. Mostra o consumidor (inbox, tentativas e DLQ), o envelope CloudEvents, o sqlc e o teste com Kafka de verdade.
 
 ### Consequências
 

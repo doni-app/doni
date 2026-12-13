@@ -163,6 +163,19 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0093](0093-logs-com-pino.md)                 | Logs no TS com pino                                              | 2026-12-11 |
 | [0094](0094-config-com-zod.md)                | Conferência da configuração no TS com Zod                        | 2026-12-11 |
 
+## Serviços em Go
+
+| Nº                                         | Decisão                                                                   | Data       |
+| ------------------------------------------ | ------------------------------------------------------------------------- | ---------- |
+| [0095](0095-servidor-http-com-net-http.md) | Serviços Go com `net/http` da biblioteca padrão                           | 2026-12-13 |
+| [0096](0096-pgx-e-sqlc.md)                 | Banco no Go: pgx direto, com sqlc                                         | 2026-12-13 |
+| [0097](0097-golangci-lint-e-gofumpt.md)    | Lint e formatação do Go: golangci-lint com uma lista escolhida, e gofumpt | 2026-12-13 |
+| [0098](0098-testes-go-com-testify.md)      | Testes Go com `testing` e testify, e fakes escritos à mão                 | 2026-12-13 |
+| [0099](0099-cliente-kafka-franz-go.md)     | Cliente Kafka no Go: franz-go                                             | 2026-12-13 |
+| [0100](0100-logs-com-slog.md)              | Logs no Go com `log/slog`                                                 | 2026-12-13 |
+| [0101](0101-config-go-com-caarlos0-env.md) | Conferência da configuração no Go com `caarlos0/env`                      | 2026-12-13 |
+| [0102](0102-jwt-go-com-jwx.md)             | Validação do JWT no Go com `lestrrat-go/jwx`                              | 2026-12-13 |
+
 ## Em aberto
 
 Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
