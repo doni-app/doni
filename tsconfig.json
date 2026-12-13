@@ -11,6 +11,9 @@
 		},
 		{
 			"path": "./libs/ui-native"
+		},
+		{
+			"path": "./libs/contracts"
 		}
 	]
 }

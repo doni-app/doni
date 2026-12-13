@@ -186,6 +186,15 @@ catalogs:
     '@base-ui/react':
       specifier: 1.9.0
       version: 1.9.0
+    '@bufbuild/protobuf':
+      specifier: 2.17.0
+      version: 2.17.0
+    '@bufbuild/protoc-gen-es':
+      specifier: 2.17.0
+      version: 2.17.0
+    '@bufbuild/protovalidate':
+      specifier: 1.3.2
+      version: 1.3.2
     '@fontsource-variable/bricolage-grotesque':
       specifier: 5.3.1
       version: 5.3.1
@@ -317,6 +326,25 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+
+  libs/contracts:
+    dependencies:
+      '@bufbuild/protobuf':
+        specifier: 'catalog:'
+        version: 2.17.0
+    devDependencies:
+      '@bufbuild/protoc-gen-es':
+        specifier: 'catalog:'
+        version: 2.17.0(@bufbuild/protobuf@2.17.0)(supports-color@8.1.1)
+      '@bufbuild/protovalidate':
+        specifier: 'catalog:'
+        version: 1.3.2(@bufbuild/protobuf@2.17.0)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))
 
   libs/tokens:
     devDependencies:
@@ -1182,6 +1210,40 @@ packages:
 
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
+
+  '@bufbuild/cel-spec@0.6.2':
+    resolution: {integrity: sha512-Zgs67gtVTIzva36INEeTWbk/UgMRWKwNk4kISaV3BuEH+Qv+HDBmfgGXRwSH99XC1WKx4CGfrjXnPdH92nM4Ow==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.6.2
+
+  '@bufbuild/cel@0.6.2':
+    resolution: {integrity: sha512-AcZd2OnTqtiViJw2U+UQdUxjKQn3MqK1i1QyJtG5+wUKRPS5LzdkXLV3bWbKysuuUlZGJECm6wl3uLp1Cy+eQA==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.6.2
+
+  '@bufbuild/protobuf@2.17.0':
+    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
+
+  '@bufbuild/protoc-gen-es@2.17.0':
+    resolution: {integrity: sha512-Uk8Hx145z76lDOEPhWChy53jtKITUnqG0vASuOiRybbZbBbx4oho9JDqt8QZsHemeTCNl6q4yy4Qpc2iV5outQ==}
+    engines: {node: '>=22'}
+    hasBin: true
+    peerDependencies:
+      '@bufbuild/protobuf': 2.17.0
+    peerDependenciesMeta:
+      '@bufbuild/protobuf':
+        optional: true
+
+  '@bufbuild/protoplugin@2.17.0':
+    resolution: {integrity: sha512-4ExU8AGygKkwIx3U8D5kyBOn9rcCM1qnj4wCP95RbP1CRe73QvVGHQ/lOp6IQiyvQMh9BGrYGht+ZDa8gwC2fg==}
+
+  '@bufbuild/protovalidate@1.3.2':
+    resolution: {integrity: sha512-eDdrHgQ185yazTNcayhRW+gJTSPu8IFTuTslXCulh0uKSkDHW0xpathkI7+Xl2lWvRayB9f3mjUFoRwtcb8aaw==}
+    peerDependencies:
+      '@bufbuild/protobuf': ^2.8.0
+
+  '@bufbuild/re2@0.6.2':
+    resolution: {integrity: sha512-/J0aKLB8jZSRe8P5h988GGA15pX/QTBcYvmUzvSdqSJlandchxDxbvykJf1RUpR4bgAEM3eobH8rarINw74bCQ==}
 
   '@bundled-es-modules/deepmerge@4.3.2':
     resolution: {integrity: sha512-q8doe7ndrY2IolUOFIn0A0++JBX38pMhN7kFhTF4cnjIcILf6X6H2yWczInyv8ZFdR0lrE8088X8XS5efxXz8A==}
@@ -2541,6 +2603,11 @@ packages:
 
   '@types/yargs@17.0.35':
     resolution: {integrity: sha512-qUHkeCyQFxMXg79wQfTtfndEC+N9ZZg76HJftDJp+qH2tV7Gj4OJi7l+PiWwJ+pWtW8GwSmqsDj/oymhrTWXjg==}
+
+  '@typescript/vfs@1.6.6':
+    resolution: {integrity: sha512-gXw0+tpchiQUjTcbnNIPnyLFIhbwJ7M1VaxLQ1vXhjQxtTBK3sdDLY1ih0jxCu1I5K3V0dDxq8CkVZtIMspC3A==}
+    peerDependencies:
+      typescript: '*'
 
   '@vitejs/plugin-react@5.2.0':
     resolution: {integrity: sha512-YmKkfhOAi3wsB1PhJq5Scj3GXMn3WvtQ/JC0xoopuHoXSdmtdStOpFrYaT1kie2YgFBcIe64ROzMYRjCrYOdYw==}
@@ -4535,6 +4602,11 @@ packages:
     resolution: {integrity: sha512-Ne2YiiGN8bmrmJJEuTWTLJR32nh/JdL1+PSicowtNb0WFpn59GK8/lfD61bVtzguz7b3PBt74nxpv/Pw5po5Rg==}
     engines: {node: '>=8'}
 
+  typescript@5.4.5:
+    resolution: {integrity: sha512-vcI4UpRgg81oIRUFwR0WSIHKt11nJ7SAVlYNIu+QpqeyXP+gpQJy/Z4+F0aGxSE4MqwjyXvW/TzgkLAx2AGHwQ==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
@@ -5635,6 +5707,42 @@ snapshots:
     optional: true
 
   '@blazediff/core@1.10.0': {}
+
+  '@bufbuild/cel-spec@0.6.2(@bufbuild/protobuf@2.17.0)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+
+  '@bufbuild/cel@0.6.2(@bufbuild/protobuf@2.17.0)':
+    dependencies:
+      '@bufbuild/cel-spec': 0.6.2(@bufbuild/protobuf@2.17.0)
+      '@bufbuild/protobuf': 2.17.0
+      '@bufbuild/re2': 0.6.2
+
+  '@bufbuild/protobuf@2.17.0': {}
+
+  '@bufbuild/protoc-gen-es@2.17.0(@bufbuild/protobuf@2.17.0)(supports-color@8.1.1)':
+    dependencies:
+      '@bufbuild/protoplugin': 2.17.0(supports-color@8.1.1)
+    optionalDependencies:
+      '@bufbuild/protobuf': 2.17.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@bufbuild/protoplugin@2.17.0(supports-color@8.1.1)':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
+      '@typescript/vfs': 1.6.6(supports-color@8.1.1)(typescript@5.4.5)
+      typescript: 5.4.5
+    transitivePeerDependencies:
+      - supports-color
+
+  '@bufbuild/protovalidate@1.3.2(@bufbuild/protobuf@2.17.0)':
+    dependencies:
+      '@bufbuild/cel': 0.6.2(@bufbuild/protobuf@2.17.0)
+      '@bufbuild/protobuf': 2.17.0
+      '@bufbuild/re2': 0.6.2
+
+  '@bufbuild/re2@0.6.2': {}
 
   '@bundled-es-modules/deepmerge@4.3.2':
     dependencies:
@@ -6862,6 +6970,13 @@ snapshots:
     dependencies:
       '@types/yargs-parser': 21.0.3
 
+  '@typescript/vfs@1.6.6(supports-color@8.1.1)(typescript@5.4.5)':
+    dependencies:
+      debug: 4.4.3(supports-color@8.1.1)
+      typescript: 5.4.5
+    transitivePeerDependencies:
+      - supports-color
+
   '@vitejs/plugin-react@5.2.0(supports-color@7.2.0)(vite@8.4.2(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.0))':
     dependencies:
       '@babel/core': 7.29.17(supports-color@7.2.0)
@@ -7302,6 +7417,12 @@ snapshots:
       ms: 2.1.3
     optionalDependencies:
       supports-color: 7.2.0
+
+  debug@4.4.3(supports-color@8.1.1):
+    dependencies:
+      ms: 2.1.3
+    optionalDependencies:
+      supports-color: 8.1.1
 
   deepmerge@4.3.1: {}
 
@@ -9181,6 +9302,8 @@ snapshots:
   tslib@2.9.1: {}
 
   type-fest@0.7.1: {}
+
+  typescript@5.4.5: {}
 
   typescript@6.0.3: {}
 

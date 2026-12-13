@@ -13,6 +13,9 @@ coverage/
 storybook-static/
 *.tsbuildinfo
 
+# Código gerado dos contratos (ADR 0071)
+libs/contracts/gen/
+
 # Segredos e variáveis de ambiente (o exemplo vai para o git)
 .env
 .env.*

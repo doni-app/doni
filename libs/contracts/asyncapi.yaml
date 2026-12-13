@@ -1,0 +1,84 @@
+# Tópicos do Kafka e os eventos de cada um (ADRs 0009 e 0070).
+# O conteúdo de cada evento fica só no .proto (fonte única); aqui ficam o tópico, a chave e o envelope.
+asyncapi: 3.1.0
+info:
+  title: Eventos do Doni
+  version: 0.1.0
+  description: |
+    Cada contexto publica num tópico `doni.<contexto>.v1` (ADR 0053), sempre pela outbox (ADR 0020).
+    O envelope é CloudEvents em modo binário, nos headers do Kafka; o corpo é o evento em Protobuf.
+    A chave da mensagem é o id do agregado, para manter a ordem dos eventos de uma mesma coisa.
+    Nenhum evento leva dados pessoais de pessoa física (ADR 0049).
+defaultContentType: application/protobuf
+
+channels:
+  identity:
+    address: doni.identity.v1
+    description: Eventos de contas e perfis. A chave é o `user_id`.
+    messages:
+      UserRegistered:
+        $ref: "#/components/messages/UserRegistered"
+      ProfileUpdated:
+        $ref: "#/components/messages/ProfileUpdated"
+
+operations:
+  publishIdentityEvents:
+    action: send
+    summary: O identity publica (pela outbox).
+    channel:
+      $ref: "#/channels/identity"
+    messages:
+      - $ref: "#/channels/identity/messages/UserRegistered"
+      - $ref: "#/channels/identity/messages/ProfileUpdated"
+
+components:
+  messageTraits:
+    cloudEvents:
+      headers:
+        type: object
+        required:
+          [ce_specversion, ce_id, ce_source, ce_type, ce_time, content-type]
+        properties:
+          ce_specversion:
+            type: string
+            const: "1.0"
+          ce_id:
+            type: string
+            format: uuid
+            description: Id do evento (UUIDv7, ADR 0051). Usado pela inbox de quem consome (ADR 0078).
+          ce_source:
+            type: string
+            description: O serviço que publicou.
+          ce_type:
+            type: string
+            description: Nome completo da mensagem no .proto, como `doni.identity.v1.UserRegistered` (ADR 0053).
+          ce_time:
+            type: string
+            format: date-time
+            description: Quando aconteceu (o mesmo `occurred_at` do evento).
+          content-type:
+            type: string
+            const: application/protobuf
+          traceparent:
+            type: string
+            description: Contexto do rastro (W3C Trace Context), para ligar o evento ao trace (ADR 0031).
+      bindings:
+        kafka:
+          key:
+            type: string
+            format: uuid
+            description: Id do agregado.
+
+  messages:
+    UserRegistered:
+      name: UserRegistered
+      title: Uma conta nova foi criada
+      summary: Mensagem `doni.identity.v1.UserRegistered`, em `proto/doni/identity/v1/events.proto`.
+      traits:
+        - $ref: "#/components/messageTraits/cloudEvents"
+    ProfileUpdated:
+      name: ProfileUpdated
+      title: O perfil de uma pessoa mudou
+      summary: Mensagem `doni.identity.v1.ProfileUpdated`, em `proto/doni/identity/v1/events.proto`.
+      traits:
+        - $ref: "#/components/messageTraits/cloudEvents"

@@ -1,0 +1,74 @@
+{
+	"name": "@doni/contracts",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Contratos do Doni em Protobuf (RPCs e eventos), com o código gerado para TS e Go.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./*": {
+			"types": "./dist/src/*/index.d.ts",
+			"default": "./dist/src/*/index.js"
+		}
+	},
+	"scripts": {
+		"generate": "buf generate",
+		"lint-proto": "buf lint && buf format --diff --exit-code",
+		"test": "vitest run && go test ./..."
+	},
+	"dependencies": {
+		"@bufbuild/protobuf": "catalog:"
+	},
+	"devDependencies": {
+		"@bufbuild/protoc-gen-es": "catalog:",
+		"@bufbuild/protovalidate": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"nx": {
+		"name": "contracts",
+		"tags": [
+			"type:lib"
+		],
+		"targets": {
+			"generate": {
+				"cache": true,
+				"inputs": [
+					"{projectRoot}/proto/**/*.proto",
+					"{projectRoot}/buf.yaml",
+					"{projectRoot}/buf.gen.yaml",
+					"{projectRoot}/buf.lock",
+					"{projectRoot}/go.mod",
+					"{projectRoot}/package.json"
+				],
+				"outputs": [
+					"{projectRoot}/gen"
+				]
+			},
+			"lint-proto": {
+				"cache": true,
+				"inputs": [
+					"{projectRoot}/proto/**/*.proto",
+					"{projectRoot}/buf.yaml",
+					"{projectRoot}/buf.lock"
+				]
+			},
+			"build": {
+				"dependsOn": [
+					"generate"
+				]
+			},
+			"typecheck": {
+				"dependsOn": [
+					"generate"
+				]
+			},
+			"test": {
+				"cache": true,
+				"dependsOn": [
+					"generate"
+				]
+			}
+		}
+	}
+}

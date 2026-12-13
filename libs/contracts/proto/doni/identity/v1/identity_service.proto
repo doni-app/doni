@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package doni.identity.v1;
+
+import "buf/validate/validate.proto";
+
+// Contas e perfis, chamado pelo app e pela web. RPCs só para outros serviços
+// ficam no IdentityInternalService, quando houver o primeiro (ADR 0073).
+service IdentityService {
+  // Devolve o perfil de quem está logado.
+  rpc GetMe(GetMeRequest) returns (GetMeResponse);
+  // Muda o nome de exibição de quem está logado.
+  rpc UpdateProfile(UpdateProfileRequest) returns (UpdateProfileResponse);
+}
+
+// Perfil de uma pessoa.
+message Profile {
+  // UUIDv7 (ADR 0051).
+  string user_id = 1 [(buf.validate.field).string.uuid = true];
+  // Nome mostrado nas telas.
+  string display_name = 2;
+}
+
+message GetMeRequest {}
+
+message GetMeResponse {
+  Profile profile = 1;
+}
+
+message UpdateProfileRequest {
+  // Regra de negócio com a mensagem em PT-BR no próprio contrato (ADR 0074).
+  string display_name = 1 [(buf.validate.field).cel = {
+    id: "profile.display_name.size"
+    message: "O nome precisa ter entre 2 e 80 letras."
+    expression: "size(this) >= 2 && size(this) <= 80"
+  }];
+}
+
+message UpdateProfileResponse {
+  Profile profile = 1;
+}

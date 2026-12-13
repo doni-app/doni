@@ -1,0 +1,14 @@
+# Configuração do buf: onde estão os protos, de que dependem e as regras (ADRs 0070 e 0075).
+version: v2
+modules:
+  - path: proto
+deps:
+  # Regras de validação no próprio .proto (ADR 0008). Fixado no mesmo commit que o
+  # buf.build/go/protovalidate v1.4.1 usa, para o Go e o TS entenderem as mesmas regras.
+  - buf.build/bufbuild/protovalidate:511051f7f4374c3ca873b53ae68a9288
+lint:
+  use:
+    - STANDARD
+breaking:
+  use:
+    - WIRE_JSON

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package doni.identity.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+// Eventos publicados no tópico doni.identity.v1 (ADR 0009).
+// Só ids, nunca dados pessoais (ADR 0049): quem precisar do nome chama o identity.
+
+// Uma conta nova foi criada.
+message UserRegistered {
+  string user_id = 1 [(buf.validate.field).string.uuid = true];
+  google.protobuf.Timestamp occurred_at = 2 [(buf.validate.field).required = true];
+}
+
+// O perfil de uma pessoa mudou.
+message ProfileUpdated {
+  string user_id = 1 [(buf.validate.field).string.uuid = true];
+  google.protobuf.Timestamp occurred_at = 2 [(buf.validate.field).required = true];
+}

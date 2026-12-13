@@ -25,9 +25,10 @@ libs/contracts/
 ├── buf.yaml  buf.gen.yaml  buf.lock
 ├── proto/doni/<contexto>/v1/*.proto
 ├── gen/ts/  gen/go/          gerados, fora do git (0071)
-├── src/mensagens.ts          ruleId → mensagem em PT-BR (0074)
+├── src/<contexto>/v1/        o que cada contexto exporta
+├── src/validation/           ruleId → mensagem em PT-BR (0074)
 ├── asyncapi.yaml             tópicos e eventos (0009)
-├── package.json              @doni/contracts, com exports por contexto: "./identity/v1"
+├── package.json              @doni/contracts: "@doni/contracts/identity/v1", "@doni/contracts/validation"
 └── go.mod                    módulo Go dos contratos
 go.work (raiz)                junta os módulos Go do repositório
 ```
@@ -42,5 +43,6 @@ go.work (raiz)                junta os módulos Go do repositório
 
 - O `buf` e o Go entram no `mise.toml` ([0042](0042-mise-para-versoes-das-ferramentas.md)): buf 1.76.0 e Go 1.27.5.
 - Primeiro contrato: `doni.identity.v1`, com `IdentityService` (`GetMe`, `UpdateProfile`) e os eventos `UserRegistered` e `ProfileUpdated`, só com ids ([0049](0049-eventos-de-dominio-e-de-integracao.md)).
-- O AsyncAPI começa já no M0, mínimo: o tópico `doni.identity.v1`, as mensagens apontando para o proto e os headers do CloudEvents.
+- O AsyncAPI começa já no M0, mínimo: o tópico `doni.identity.v1`, a chave, os headers do CloudEvents e o nome de cada mensagem no proto. O conteúdo dos eventos fica só no `.proto`, para não haver duas cópias.
+- O `validate.proto` do protovalidate fica fixado no mesmo commit que o runtime Go (`buf.build/go/protovalidate`) usa, para o TS e o Go entenderem as mesmas regras.
 - Rust e Elixir ganham a geração deles nos seus marcos (M4 e M7).

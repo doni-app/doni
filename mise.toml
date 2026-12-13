@@ -1,6 +1,8 @@
 # Versões das ferramentas do projeto. Rode `mise install` depois de clonar.
-# Go, Rust, Elixir, buf e atlas entram aqui quando os serviços chegarem.
+# Rust, Elixir e atlas entram aqui quando os serviços chegarem.
 
 [tools]
 node = "26.15.0"
 pnpm = "12.28.0"
+go = "1.27.5"
+buf = "1.76.0"

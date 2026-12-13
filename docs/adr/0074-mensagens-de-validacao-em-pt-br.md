@@ -27,7 +27,7 @@ string display_name = 1 [(buf.validate.field).cel = {
 }];
 ```
 
-As regras padrão (`string.uuid`, `required`, `string.min_len`…) são traduzidas pelo `ruleId` em `libs/contracts/src/mensagens.ts`, usado pelo app e pela web.
+As regras padrão (`string.uuid`, `required`, `string.min_len`…) são traduzidas pelo `ruleId` pela função `messageFor` de `@doni/contracts/validation` (`libs/contracts/src/validation/`), usada pelo app e pela web. Regras que valem para vários tipos (`string.min_len` e `bytes.min_len`, `int32.gte` e `int64.gte`) são traduzidas pelo fim do `ruleId`.
 
 ### Consequências
 
