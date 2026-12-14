@@ -15,6 +15,13 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
+		"@fastify/otel": "catalog:",
+		"@opentelemetry/instrumentation-http": "catalog:",
+		"@opentelemetry/instrumentation-pg": "catalog:",
+		"@opentelemetry/instrumentation-pino": "catalog:",
+		"@opentelemetry/instrumentation-undici": "catalog:",
+		"@opentelemetry/sdk-node": "catalog:",
+		"import-in-the-middle": "catalog:",
 		"pino": "catalog:",
 		"zod": "catalog:"
 	},
@@ -40,7 +47,10 @@
 		],
 		"targets": {
 			"test": {
-				"cache": true
+				"cache": true,
+				"dependsOn": [
+					"build"
+				]
 			}
 		}
 	}

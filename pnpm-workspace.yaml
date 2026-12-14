@@ -69,9 +69,9 @@ catalog:
   # OpenTelemetry: lista explícita de instrumentações (sem auto-instrumentations)
   "@opentelemetry/api": 1.10.0
   "@opentelemetry/sdk-node": 0.302.0
-  "@opentelemetry/exporter-trace-otlp-proto": 0.302.0
-  "@opentelemetry/exporter-metrics-otlp-proto": 0.302.0
-  "@opentelemetry/exporter-logs-otlp-proto": 0.302.0
+  "@opentelemetry/instrumentation": 0.302.0
+  # Carregador ESM síncrono (module.registerHooks). Mesma versão que o @opentelemetry/instrumentation usa.
+  import-in-the-middle: 3.7.2
   "@opentelemetry/instrumentation-http": 0.302.0
   "@opentelemetry/instrumentation-undici": 0.36.1
   "@opentelemetry/instrumentation-pg": 0.79.1
@@ -106,3 +106,5 @@ allowBuilds:
   esbuild: false
   # Telemetria: o postinstall avisa a Scarf de cada instalação. Vem pelo @asyncapi/parser; o parser funciona sem.
   "@scarf/scarf": false
+  # O postinstall só imprime um aviso de versão. Vem pelo exportador gRPC do OpenTelemetry (sdk-node).
+  protobufjs: false
