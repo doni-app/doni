@@ -20,7 +20,7 @@ O logistics (Rust, M4) usa um kit Rust e os contratos gerados para Rust, que fic
 Escolhida: **Rust (edition 2024) no `mise.toml` da raiz e um workspace Cargo na raiz**, com o logistics, o kit Rust e o crate dos contratos. É o equivalente do `go.work` ([0070](0070-contratos-numa-lib-so.md)).
 
 - `[workspace.dependencies]`: versões num lugar só, como o catálogo do pnpm ([0069](0069-catalogo-do-pnpm.md)).
-- `[workspace.lints]`: as regras do clippy num lugar só ([0113](0113-lint-e-testes-no-rust.md)).
+- `[workspace.lints]`: as regras do clippy num lugar só ([guia do Rust](../linguagens/rust.md#lint-e-testes)).
 
 ### Consequências
 

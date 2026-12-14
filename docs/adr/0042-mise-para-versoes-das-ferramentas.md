@@ -26,3 +26,4 @@ Escolhida: **`mise.toml`**, porque um arquivo só fixa todas as ferramentas das 
 - Ruim: cada dev precisa instalar o mise e ativá-lo no shell (`mise activate`).
 - Atenção: a versão do pnpm aparece em dois lugares, no `mise.toml` e no `packageManager` do `package.json` (usado pelo CI e pelo Renovate).
 - O `devEngines` resolve só o Node. O corepack não vem mais com o Node desde a versão 25.
+- Exceção: Erlang e Elixir ficam num `mise.toml` local, só nas pastas do Elixir ([0092](0092-erlang-e-elixir-num-mise-local.md)).

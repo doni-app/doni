@@ -19,12 +19,12 @@ O `buf` lê os `.proto` e entrega o resultado a um plugin por linguagem, que esc
 
 Escolhida: **locais**.
 
-| Linguagem   | Plugin                                                                                      | De onde vem                                                              |
-| ----------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| TS          | `protoc-gen-es`                                                                             | `node_modules`, pelo catálogo do pnpm ([0069](0069-catalogo-do-pnpm.md)) |
-| Go          | `protoc-gen-go`, `protoc-gen-connect-go`                                                    | diretiva `tool` no `go.mod`, rodando com `go tool`                       |
-| Rust (M4)   | `protoc-gen-buffa`, `protoc-gen-connect-rust` ([0105](0105-codigo-rust-gerado-pelo-buf.md)) | `cargo`, fixado no mise                                                  |
-| Elixir (M7) | `protoc-gen-elixir` (com `plugins=grpc`)                                                    | pacote hex `protobuf`                                                    |
+| Linguagem   | Plugin                                                                                              | De onde vem                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| TS          | `protoc-gen-es`                                                                                     | `node_modules`, pelo catálogo do pnpm ([0069](0069-catalogo-do-pnpm.md)) |
+| Go          | `protoc-gen-go`, `protoc-gen-connect-go`                                                            | diretiva `tool` no `go.mod`, rodando com `go tool`                       |
+| Rust (M4)   | `protoc-gen-buffa`, `protoc-gen-connect-rust` ([guia do Rust](../linguagens/rust.md#código-gerado)) | `cargo`, fixado no mise                                                  |
+| Elixir (M7) | `protoc-gen-elixir` (com `plugins=grpc`)                                                            | pacote hex `protobuf`                                                    |
 
 ### Consequências
 

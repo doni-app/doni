@@ -24,3 +24,4 @@ Escolhida: **SQL primeiro**: Drizzle (TS), sqlc (Go), SQLx (Rust) e Ecto (Elixir
 
 - Bom: os mesmos comandos e checagens no CI para os 12 serviços, com aviso de mudança perigosa.
 - Bom: o SQL fica à vista e os tipos vêm gerados.
+- Atenção: no Elixir, o Ecto só tem os schemas que leem e gravam. Ninguém roda `mix ecto.gen.migration`.

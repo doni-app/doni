@@ -2,6 +2,8 @@
 
 Cada decisão técnica do Doni tem um arquivo aqui: o problema, as opções, a escolha e por quê. O formato é o [MADR](https://adr.github.io/madr/), em português.
 
+A escolha de bibliotecas de cada linguagem fica nos [guias das linguagens](#guias-das-linguagens). Veja [quando escrever um ADR](#quando-escrever-um-adr).
+
 Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 
 ## Fundação
@@ -151,46 +153,31 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0086](0086-seeds-pelos-rpcs.md)                     | Seeds pelos próprios RPCs, idempotentes, com datas a partir do início do comando | 2026-12-11 |
 | [0087](0087-zitadel-com-opentofu-e-logins-locais.md) | Zitadel configurado com OpenTofu, com logins padrão só no local                  | 2026-12-11 |
 
-## Serviços em TypeScript
-
-| Nº                                            | Decisão                                                          | Data       |
-| --------------------------------------------- | ---------------------------------------------------------------- | ---------- |
-| [0088](0088-nestjs-12-sobre-fastify.md)       | NestJS 12 sobre Fastify, com o Connect como plugin               | 2026-12-11 |
-| [0089](0089-injecao-sem-metadata-de-tipos.md) | NestJS sem `emitDecoratorMetadata`: toda injeção por token       | 2026-12-11 |
-| [0090](0090-build-com-tsc-e-pnpm-deploy.md)   | Serviços TS compilados com `tsc` e empacotados com `pnpm deploy` | 2026-12-11 |
-| [0091](0091-pg-e-drizzle-1-0.md)              | Banco no TS: driver `pg` e Drizzle 1.0                           | 2026-12-11 |
-| [0092](0092-cliente-kafka-platformatic.md)    | Cliente Kafka no TS: `@platformatic/kafka`                       | 2026-12-11 |
-| [0093](0093-logs-com-pino.md)                 | Logs no TS com pino                                              | 2026-12-11 |
-| [0094](0094-config-com-zod.md)                | Conferência da configuração no TS com Zod                        | 2026-12-11 |
-
-## Serviços em Go
-
-| Nº                                         | Decisão                                                                   | Data       |
-| ------------------------------------------ | ------------------------------------------------------------------------- | ---------- |
-| [0095](0095-servidor-http-com-net-http.md) | Serviços Go com `net/http` da biblioteca padrão                           | 2026-12-13 |
-| [0096](0096-pgx-e-sqlc.md)                 | Banco no Go: pgx direto, com sqlc                                         | 2026-12-13 |
-| [0097](0097-golangci-lint-e-gofumpt.md)    | Lint e formatação do Go: golangci-lint com uma lista escolhida, e gofumpt | 2026-12-13 |
-| [0098](0098-testes-go-com-testify.md)      | Testes Go com `testing` e testify, e fakes escritos à mão                 | 2026-12-13 |
-| [0099](0099-cliente-kafka-franz-go.md)     | Cliente Kafka no Go: franz-go                                             | 2026-12-13 |
-| [0100](0100-logs-com-slog.md)              | Logs no Go com `log/slog`                                                 | 2026-12-13 |
-| [0101](0101-config-go-com-caarlos0-env.md) | Conferência da configuração no Go com `caarlos0/env`                      | 2026-12-13 |
-| [0102](0102-jwt-go-com-jwx.md)             | Validação do JWT no Go com `lestrrat-go/jwx`                              | 2026-12-13 |
-
 ## Serviços em Rust (código no M4)
 
-| Nº                                                     | Decisão                                                                     | Data       |
-| ------------------------------------------------------ | --------------------------------------------------------------------------- | ---------- |
-| [0103](0103-rust-no-mise-e-workspace-cargo-na-raiz.md) | Rust no mise da raiz, com um workspace Cargo na raiz                        | 2026-12-13 |
-| [0104](0104-connect-rust-no-logistics.md)              | O logistics fala Connect, com connect-rust                                  | 2026-12-13 |
-| [0105](0105-codigo-rust-gerado-pelo-buf.md)            | Código Rust gerado pelo `buf generate`, com plugins locais                  | 2026-12-13 |
-| [0106](0106-crates-por-camada-no-rust.md)              | No Rust, um crate por camada                                                | 2026-12-13 |
-| [0107](0107-erros-no-rust-com-thiserror.md)            | Erros no Rust: `thiserror` no domínio e na aplicação, `anyhow` só no `main` | 2026-12-13 |
-| [0108](0108-pasta-sqlx-no-git.md)                      | A pasta `.sqlx/` do SQLx vai para o git                                     | 2026-12-13 |
-| [0109](0109-cliente-kafka-rdkafka.md)                  | Cliente Kafka no Rust: `rdkafka`                                            | 2026-12-13 |
-| [0110](0110-logs-no-rust-com-tracing.md)               | Logs e rastros no Rust com `tracing`                                        | 2026-12-13 |
-| [0111](0111-config-no-rust-com-config.md)              | Configuração no Rust com o crate `config`                                   | 2026-12-13 |
-| [0112](0112-jwt-no-rust-com-jsonwebtoken.md)           | Validação do JWT no Rust com `jsonwebtoken` e um cache de chaves no kit     | 2026-12-13 |
-| [0113](0113-lint-e-testes-no-rust.md)                  | Lint e testes no Rust: rustfmt, clippy, fakes à mão e Testcontainers        | 2026-12-13 |
+| Nº                                                     | Decisão                                              | Data       |
+| ------------------------------------------------------ | ---------------------------------------------------- | ---------- |
+| [0088](0088-rust-no-mise-e-workspace-cargo-na-raiz.md) | Rust no mise da raiz, com um workspace Cargo na raiz | 2026-12-13 |
+| [0089](0089-connect-rust-no-logistics.md)              | O logistics fala Connect, com connect-rust           | 2026-12-13 |
+| [0090](0090-crates-por-camada-no-rust.md)              | No Rust, um crate por camada                         | 2026-12-13 |
+| [0091](0091-pasta-sqlx-no-git.md)                      | A pasta `.sqlx/` do SQLx vai para o git              | 2026-12-13 |
+
+## Serviços em Elixir (código no M7)
+
+| Nº                                                 | Decisão                                                         | Data       |
+| -------------------------------------------------- | --------------------------------------------------------------- | ---------- |
+| [0092](0092-erlang-e-elixir-num-mise-local.md)     | Erlang e Elixir num `mise.toml` local, só nas pastas do Elixir  | 2026-12-14 |
+| [0093](0093-chat-entre-pods-com-cluster-erlang.md) | Chat e presença entre pods com um cluster Erlang (`libcluster`) | 2026-12-14 |
+| [0094](0094-grpc-no-communication.md)              | gRPC no communication, com uma porta própria se for preciso     | 2026-12-14 |
+
+## Guias das linguagens
+
+A escolha de bibliotecas e ferramentas de cada linguagem fica num guia, e não em ADRs:
+
+- [TypeScript](../linguagens/typescript.md): identity, organization, campaign e volunteer
+- [Go](../linguagens/go.md): beneficiary, inventory, donation, payment, notification e reputation
+- [Rust](../linguagens/rust.md): logistics
+- [Elixir](../linguagens/elixir.md): communication
 
 ## Em aberto
 
@@ -200,6 +187,16 @@ Temas ainda sem decisão. Cada um vira um ADR quando for decidido.
 - **Produto:** critérios de verificação das entidades; MFA obrigatório para colaboradores das entidades?
 - **Depois do piloto:** malha de serviços (Linkerd, mTLS), teste de contrato com Pact, assinatura de imagens com cosign e SBOM.
 - **Depois do piloto:** movimentos da cidade ([#27](https://github.com/doni-app/doni/issues/27)) e app do entregador parceiro ([#28](https://github.com/doni-app/doni/issues/28)).
+
+## Quando escrever um ADR
+
+Uma decisão vira ADR se responder "sim" a pelo menos uma pergunta:
+
+- Atravessa serviços ou linguagens (contratos, eventos, protocolo, formato de log)?
+- É difícil de desfazer (banco, barramento, nuvem, estrutura de pastas)?
+- Abre exceção a outro ADR?
+
+Se não, ela vai para o guia da linguagem ([acima](#guias-das-linguagens)) e muda por PR, sem ADR.
 
 ## Como registrar uma decisão nova
 

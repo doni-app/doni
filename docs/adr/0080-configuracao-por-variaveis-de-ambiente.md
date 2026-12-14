@@ -28,3 +28,4 @@ Escolhida: **só variáveis de ambiente**, conferidas na partida: se faltar uma,
 - Bom: os segredos já chegam assim pelo External Secrets ([0028](0028-external-secrets-e-infisical.md)).
 - Bom: as SDKs do OpenTelemetry já leem os `OTEL_*` sozinhas.
 - Bom: erro de configuração aparece na partida, e não no primeiro pedido.
+- Exceção possível: o communication pode abrir a 9090 para gRPC ([0094](0094-grpc-no-communication.md)).
