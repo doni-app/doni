@@ -34,12 +34,14 @@ mise run seed                         # roda o seed com tudo já de pé
 
 Perfis:
 
-| Perfil          | Liga                                                                      |
-| --------------- | ------------------------------------------------------------------------- |
-| `infra`         | Postgres, Kafka e Debezium, Zitadel, OpenFGA, Envoy Gateway, Grafana LGTM |
-| `base` (padrão) | `infra` + identity + organization                                         |
-| `doacao`        | `base` + inventory, donation, payment, Temporal                           |
-| `tudo`          | todos os serviços                                                         |
+| Perfil          | Liga                                                             |
+| --------------- | ---------------------------------------------------------------- |
+| `infra`         | Postgres, Kafka e Debezium, Zitadel, Envoy Gateway, Grafana LGTM |
+| `base` (padrão) | `infra` + identity + organization                                |
+| `doacao`        | `base` + inventory, donation, payment, Temporal                  |
+| `tudo`          | todos os serviços                                                |
+
+Cada peça de infraestrutura entra no marco do seu primeiro uso, com um teste: OpenFGA no M1 (no perfil `infra`), Temporal e Meilisearch no M3, Valkey quando um serviço precisar. A tabela cresce a cada marco.
 
 A web e o app rodam fora do cluster, no computador, como recursos locais do Tilt (`local_resource`). Tudo aparece num terminal só, com os logs separados na tela do Tilt.
 
