@@ -15,6 +15,8 @@
 		"test": "vitest run"
 	},
 	"devDependencies": {
+		"@bufbuild/protobuf": "catalog:",
+		"@connectrpc/connect": "catalog:",
 		"@opentelemetry/api": "catalog:",
 		"@opentelemetry/context-async-hooks": "catalog:",
 		"@opentelemetry/sdk-metrics": "catalog:",
@@ -35,6 +37,7 @@
 		}
 	},
 	"peerDependencies": {
+		"@connectrpc/connect": "catalog:",
 		"@opentelemetry/api": "catalog:"
 	}
 }
