@@ -288,6 +288,9 @@ catalogs:
     import-in-the-middle:
       specifier: 3.7.2
       version: 3.7.2
+    jose:
+      specifier: 6.3.1
+      version: 6.3.1
     lucide-react:
       specifier: 1.89.0
       version: 1.89.0
@@ -423,6 +426,9 @@ importers:
       import-in-the-middle:
         specifier: 'catalog:'
         version: 3.7.2
+      jose:
+        specifier: 'catalog:'
+        version: 6.3.1
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -4293,6 +4299,9 @@ packages:
   jiti@2.7.0:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
+
+  jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -9788,6 +9797,8 @@ snapshots:
       supports-color: 8.1.1
 
   jiti@2.7.0: {}
+
+  jose@6.3.1: {}
 
   js-tokens@4.0.0: {}
 
