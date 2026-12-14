@@ -77,6 +77,10 @@ catalog:
   "@opentelemetry/instrumentation-pg": 0.79.1
   "@opentelemetry/instrumentation-pino": 0.72.1
   "@fastify/otel": 1.0.3
+  # Só nos testes: guardam spans e métricas em memória
+  "@opentelemetry/sdk-trace": 3.1.2
+  "@opentelemetry/sdk-metrics": 3.1.2
+  "@opentelemetry/context-async-hooks": 3.1.2
   testcontainers: 12.2.2
   "@testcontainers/postgresql": 12.2.2
   # Testes e Storybook
