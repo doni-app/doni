@@ -27,18 +27,27 @@
 		"zod": "catalog:"
 	},
 	"peerDependencies": {
+		"@bufbuild/protobuf": "catalog:",
 		"@connectrpc/connect": "catalog:",
-		"@opentelemetry/api": "catalog:"
+		"@opentelemetry/api": "catalog:",
+		"drizzle-orm": "catalog:"
 	},
 	"devDependencies": {
 		"@bufbuild/protobuf": "catalog:",
 		"@connectrpc/connect": "catalog:",
+		"@doni/contracts": "workspace:*",
 		"@opentelemetry/api": "catalog:",
 		"@opentelemetry/context-async-hooks": "catalog:",
+		"@opentelemetry/core": "catalog:",
 		"@opentelemetry/sdk-metrics": "catalog:",
 		"@opentelemetry/sdk-trace": "catalog:",
+		"@testcontainers/postgresql": "catalog:",
 		"@types/node": "catalog:",
+		"@types/pg": "catalog:",
+		"drizzle-orm": "catalog:",
 		"fastify": "catalog:",
+		"pg": "catalog:",
+		"testcontainers": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	},

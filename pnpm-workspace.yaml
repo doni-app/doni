@@ -81,6 +81,7 @@ catalog:
   "@opentelemetry/sdk-trace": 3.1.2
   "@opentelemetry/sdk-metrics": 3.1.2
   "@opentelemetry/context-async-hooks": 3.1.2
+  "@opentelemetry/core": 3.1.2
   testcontainers: 12.2.2
   "@testcontainers/postgresql": 12.2.2
   # Testes e Storybook
@@ -108,3 +109,7 @@ allowBuilds:
   "@scarf/scarf": false
   # O postinstall só imprime um aviso de versão. Vem pelo exportador gRPC do OpenTelemetry (sdk-node).
   protobufjs: false
+  # Compilam bindings nativos opcionais do SSH (com fallback em JS). Vêm pelo testcontainers → dockerode;
+  # o Testcontainers fala com o Docker pelo socket local, sem SSH.
+  ssh2: false
+  cpu-features: false
