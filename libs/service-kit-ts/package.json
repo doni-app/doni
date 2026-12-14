@@ -1,0 +1,34 @@
+{
+	"name": "@doni/service-kit-ts",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Kit dos serviços do Doni em TypeScript: Result, ids, casos de uso, erros, config, logs, OpenTelemetry, health, JWT e outbox.",
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./*": {
+			"types": "./dist/*/index.d.ts",
+			"default": "./dist/*/index.js"
+		}
+	},
+	"scripts": {
+		"test": "vitest run"
+	},
+	"dependencies": {},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"nx": {
+		"name": "service-kit-ts",
+		"tags": [
+			"type:lib"
+		],
+		"targets": {
+			"test": {
+				"cache": true
+			}
+		}
+	}
+}
