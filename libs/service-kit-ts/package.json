@@ -15,6 +15,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
+		"@connectrpc/validate": "catalog:",
 		"@fastify/otel": "catalog:",
 		"@opentelemetry/instrumentation-http": "catalog:",
 		"@opentelemetry/instrumentation-pg": "catalog:",
@@ -23,19 +24,36 @@
 		"@opentelemetry/sdk-node": "catalog:",
 		"import-in-the-middle": "catalog:",
 		"jose": "catalog:",
+		"nestjs-pino": "catalog:",
 		"pino": "catalog:",
+		"pino-http": "catalog:",
 		"zod": "catalog:"
 	},
 	"peerDependencies": {
 		"@bufbuild/protobuf": "catalog:",
+		"@bufbuild/protovalidate": "catalog:",
 		"@connectrpc/connect": "catalog:",
+		"@connectrpc/connect-fastify": "catalog:",
+		"@connectrpc/connect-node": "catalog:",
+		"@nestjs/common": "catalog:",
+		"@nestjs/core": "catalog:",
+		"@nestjs/platform-fastify": "catalog:",
 		"@opentelemetry/api": "catalog:",
-		"drizzle-orm": "catalog:"
+		"drizzle-orm": "catalog:",
+		"fastify": "catalog:",
+		"reflect-metadata": "catalog:",
+		"rxjs": "catalog:"
 	},
 	"devDependencies": {
 		"@bufbuild/protobuf": "catalog:",
+		"@bufbuild/protovalidate": "catalog:",
 		"@connectrpc/connect": "catalog:",
+		"@connectrpc/connect-fastify": "catalog:",
+		"@connectrpc/connect-node": "catalog:",
 		"@doni/contracts": "workspace:*",
+		"@nestjs/common": "catalog:",
+		"@nestjs/core": "catalog:",
+		"@nestjs/platform-fastify": "catalog:",
 		"@opentelemetry/api": "catalog:",
 		"@opentelemetry/context-async-hooks": "catalog:",
 		"@opentelemetry/core": "catalog:",
@@ -47,6 +65,8 @@
 		"drizzle-orm": "catalog:",
 		"fastify": "catalog:",
 		"pg": "catalog:",
+		"reflect-metadata": "catalog:",
+		"rxjs": "catalog:",
 		"testcontainers": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"

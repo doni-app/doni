@@ -53,7 +53,8 @@ catalog:
   "@nestjs/testing": 12.6.3
   reflect-metadata: 0.2.2
   rxjs: 7.8.2
-  fastify: 5.12.9
+  # Mesma versão que o @nestjs/platform-fastify fixa, para não haver duas cópias.
+  fastify: 5.12.8
   "@connectrpc/connect": 2.4.1
   "@connectrpc/connect-fastify": 2.4.1
   "@connectrpc/connect-node": 2.4.1
