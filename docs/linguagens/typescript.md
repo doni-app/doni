@@ -10,15 +10,18 @@ A coluna "Versão" é a da decisão. Depois que o código existe, vale o que est
 
 ## Resumo
 
-| Para quê      | Escolha                                  | Versão                  | Descartadas                                 |
-| ------------- | ---------------------------------------- | ----------------------- | ------------------------------------------- |
-| Servidor HTTP | NestJS sobre Fastify + `connect-fastify` | 12.6.3 / 5.12.8 / 2.3.2 | Express 5                                   |
-| Injeção       | por token, sem `emitDecoratorMetadata`   | —                       | metadata de tipos                           |
-| Build         | `tsc` + `pnpm deploy --prod`             | —                       | tsdown/esbuild, `nest build` com SWC        |
-| Banco         | `pg` + Drizzle 1.0                       | 8.23.1 / 1.0.0-rc.6     | postgres.js, Drizzle 0.45                   |
-| Kafka         | `@platformatic/kafka`                    | 2.21.0                  | `@confluentinc/kafka-javascript`, `kafkajs` |
-| Logs          | pino + `nestjs-pino`                     | 10.4.0 / 5.3.2          | logger do Nest em JSON                      |
-| Configuração  | Zod 4                                    | 4.6.7                   | Valibot, à mão                              |
+| Para quê            | Escolha                                         | Versão                  | Descartadas                                                             |
+| ------------------- | ----------------------------------------------- | ----------------------- | ----------------------------------------------------------------------- |
+| Servidor HTTP       | NestJS sobre Fastify + `connect-fastify`        | 12.6.3 / 5.12.8 / 2.4.1 | Express 5                                                               |
+| Injeção             | por token, sem `emitDecoratorMetadata`          | —                       | metadata de tipos                                                       |
+| Build               | `tsc` + `pnpm deploy --prod`                    | —                       | tsdown/esbuild, `nest build` com SWC                                    |
+| Banco               | `pg` + Drizzle 1.0                              | 8.23.1 / 1.0.0-rc.6     | postgres.js, Drizzle 0.45                                               |
+| Kafka               | `@platformatic/kafka`                           | 2.21.0                  | `@confluentinc/kafka-javascript`, `kafkajs`                             |
+| Logs                | pino + `nestjs-pino`                            | 10.4.0 / 5.3.2          | logger do Nest em JSON                                                  |
+| Configuração        | Zod 4                                           | 4.6.7                   | Valibot, à mão                                                          |
+| Rastreio e métricas | `sdk-node` + lista explícita de instrumentações | 0.302.0                 | `auto-instrumentations-node`, `instrumentation-fastify` (descontinuada) |
+| JWT                 | `jose`                                          | 6.3.1                   | —                                                                       |
+| Testes              | Vitest + Testcontainers                         | 5.1.2 / 12.2.2          | —                                                                       |
 
 ## Servidor HTTP
 
@@ -57,7 +60,7 @@ O jeito clássico do Nest descobre o que injetar pelo tipo dos parâmetros do co
 
 ## Kafka
 
-Os serviços só consomem: publicar é pela outbox ([0020](../adr/0020-outbox-com-debezium.md)). **`@platformatic/kafka`** é TypeScript puro e ativo, sem compilação nativa, e roda na distroless sem ajuste. O `kafkajs` está abandonado desde fevereiro de 2023. A inbox, as tentativas e a DLQ ([0078](../adr/0078-consumo-de-eventos-com-inbox-e-dlq.md)) ficam no kit.
+Os serviços só consomem: publicar é pela outbox ([0020](../adr/0020-outbox-com-debezium.md)). **`@platformatic/kafka`** é TypeScript puro e ativo, sem compilação nativa, e roda na distroless sem ajuste. O `kafkajs` está abandonado desde fevereiro de 2023. A inbox, as tentativas e a DLQ ([0078](../adr/0078-consumo-de-eventos-com-inbox-e-dlq.md)) ficam no kit, e entram nele junto com o primeiro serviço TS que consumir eventos (no M0, só o notification, em Go, consome).
 
 ## Logs
 
@@ -76,3 +79,30 @@ export const config = z
 	})
 	.parse(process.env);
 ```
+
+## Rastreio e métricas
+
+**`@opentelemetry/sdk-node`** com uma lista explícita, só do que usamos: `http`, `undici`, `pg`, `pino` e **`@fastify/otel`**. O antigo `instrumentation-fastify` foi descontinuado, e o próprio time do Fastify indica o `@fastify/otel`. O `auto-instrumentations-node` ligaria umas 40 bibliotecas e deixaria a partida mais lenta.
+
+O kit faz tudo num `startTelemetry({ service })`, chamado pelo `src/instrumentation.ts` do serviço:
+
+```ts
+import { startTelemetry } from "@doni/service-kit-ts/otel";
+startTelemetry({ service: "identity" });
+```
+
+- O destino vem dos `OTEL_*` oficiais ([0080](../adr/0080-configuracao-por-variaveis-de-ambiente.md)). Os exportadores OTLP já vêm com o `sdk-node`.
+- No ESM, o hook de carregamento é o **síncrono** do `import-in-the-middle` (`module.registerHooks`). O `module.register()` antigo está descontinuado no Node 26 (DEP0205).
+- O pino só ganha `trace_id` e `span_id`. O log continua saindo pelo stdout ([0081](../adr/0081-logs-em-json-sem-dados-pessoais.md)).
+- `/livez` e `/readyz` não geram span.
+- Atenção: o OpenTelemetry JS 3 trocou o `sdk-trace-base` (descontinuado) pelo `sdk-trace`. Exemplos antigos da internet usam o nome velho e o `new SimpleSpanProcessor(exporter)`; agora é `new SimpleSpanProcessor({ exporter })`.
+
+## JWT
+
+**`jose`**, que valida com o JWKS do Zitadel em cache ([0083](../adr/0083-servicos-validam-o-jwt.md)) e não tem dependências. No kit, o `authInterceptor` do Connect põe o usuário no contexto, e o handler o lê com `currentUser(context)`.
+
+## Testes
+
+**Vitest** ([0035](../adr/0035-vitest-e-jest-para-testes.md)) e **Testcontainers** com o Postgres de verdade (`postgres:18.7-alpine`) ([0036](../adr/0036-playwright-maestro-e-testcontainers.md)). É preciso ter o Docker rodando.
+
+- O `testcontainers` traz o `ssh2` e o `cpu-features`, que tentam compilar bindings nativos de SSH. Ficam bloqueados no `allowBuilds`: o Testcontainers fala com o Docker pelo socket local.
