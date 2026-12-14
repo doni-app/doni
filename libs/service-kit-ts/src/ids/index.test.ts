@@ -7,11 +7,14 @@ const DonationId = defineId("DonationId");
 type DonationId = IdOf<typeof DonationId>;
 
 describe("defineId", () => {
-	it("gera UUIDv7 ordenados pelo tempo", () => {
+	it("gera UUIDv7 ordenados pelo tempo, ao milissegundo", async () => {
 		const a = CampaignId.new();
+		await new Promise((resolve) => setTimeout(resolve, 2));
 		const b = CampaignId.new();
 		expect(CampaignId.isValid(a.value)).toBe(true);
 		expect(a.value[14]).toBe("7");
+		// Dentro do mesmo milissegundo o Node não garante ordem (o resto é
+		// aleatório); entre milissegundos diferentes, sim.
 		expect(a.value < b.value).toBe(true);
 	});
 
