@@ -9,7 +9,8 @@ import {
 import { messageFor } from "./index.js";
 
 const validator = createValidator();
-const userId = "01938a4e-7c2b-7d4e-9f10-2b3c4d5e6f70";
+// O `sub` do Zitadel (ADR 0095).
+const userId = "345377791925026818";
 
 describe("mensagens de validação", () => {
 	it("regra de negócio usa a mensagem em PT-BR do próprio contrato", () => {
@@ -43,7 +44,7 @@ describe("mensagens de validação", () => {
 		if (result.kind !== "invalid") return;
 		const messages = result.violations.map((v) => [v.ruleId, messageFor(v)]);
 		expect(messages).toEqual([
-			["string.uuid", "Identificador inválido."],
+			["string.pattern", "Formato inválido."],
 			["required", "Preencha este campo."],
 		]);
 	});

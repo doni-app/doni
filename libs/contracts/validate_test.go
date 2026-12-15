@@ -3,6 +3,7 @@ package contracts_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"buf.build/go/protovalidate"
@@ -26,6 +27,24 @@ func TestUpdateProfileRequest_CountsLettersNotBytes(t *testing.T) {
 	require.NoError(t, protovalidate.Validate(&identityv1.UpdateProfileRequest{DisplayName: "Zé"}))
 }
 
+func TestRegisterAccountRequest_UsesTheSameNameRule(t *testing.T) {
+	err := protovalidate.Validate(&identityv1.RegisterAccountRequest{DisplayName: "A"})
+
+	var verr *protovalidate.ValidationError
+	require.True(t, errors.As(err, &verr))
+	require.Len(t, verr.Violations, 1)
+	require.Equal(t, "profile.display_name.size", verr.Violations[0].Proto.GetRuleId())
+}
+
+func TestUserRegistered_RejectsTooLongUserID(t *testing.T) {
+	long := strings.Repeat("1", 65)
+	err := protovalidate.Validate(&identityv1.UserRegistered{UserId: long, OccurredAt: timestamppb.Now()})
+
+	var verr *protovalidate.ValidationError
+	require.True(t, errors.As(err, &verr))
+	require.Equal(t, "string.max_len", verr.Violations[0].Proto.GetRuleId())
+}
+
 func TestUserRegistered_UsesStandardRuleIDs(t *testing.T) {
 	err := protovalidate.Validate(&identityv1.UserRegistered{UserId: "abc"})
 
@@ -35,12 +54,12 @@ func TestUserRegistered_UsesStandardRuleIDs(t *testing.T) {
 	for _, v := range verr.Violations {
 		ids = append(ids, v.Proto.GetRuleId())
 	}
-	require.Equal(t, []string{"string.uuid", "required"}, ids)
+	require.Equal(t, []string{"string.pattern", "required"}, ids)
 }
 
 func TestUserRegistered_AcceptsValidEvent(t *testing.T) {
 	event := &identityv1.UserRegistered{
-		UserId:     "01938a4e-7c2b-7d4e-9f10-2b3c4d5e6f70",
+		UserId:     "345377791925026818", // o `sub` do Zitadel (ADR 0095)
 		OccurredAt: timestamppb.Now(),
 	}
 	require.NoError(t, protovalidate.Validate(event))
