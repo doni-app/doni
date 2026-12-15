@@ -1,0 +1,15 @@
+{
+	"$schema": "../../node_modules/nx/schemas/project-schema.json",
+	"name": "service-kit-go",
+	"projectType": "library",
+	"tags": ["type:lib"],
+	"targets": {
+		"test": {
+			"inputs": [
+				"default",
+				"^default",
+				"{workspaceRoot}/libs/service-kit-ts/src/outbox/schema.sql"
+			]
+		}
+	}
+}

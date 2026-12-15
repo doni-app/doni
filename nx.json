@@ -25,19 +25,17 @@
 		"@nx-go/nx-go"
 	],
 	"targetDefaults": {
+		"@nx-go/nx-go:test": {
+			"dependsOn": ["^generate"],
+			"inputs": ["default", "^default"]
+		},
 		"@nx-go/nx-go:lint": {
+			"dependsOn": ["^generate"],
 			"options": {
 				"linter": "golangci-lint",
 				"args": ["run"]
 			},
-			"inputs": [
-				"{projectRoot}/go.mod",
-				"{projectRoot}/go.sum",
-				"{projectRoot}/**/*.go",
-				"{workspaceRoot}/go.work",
-				"{workspaceRoot}/.golangci.yml",
-				"{workspaceRoot}/mise.toml"
-			]
+			"inputs": ["default", "^default", "{workspaceRoot}/.golangci.yml"]
 		}
 	}
 }
