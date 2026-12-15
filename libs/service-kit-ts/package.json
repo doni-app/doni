@@ -2,7 +2,7 @@
 	"name": "@doni/service-kit-ts",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Kit dos servi\u00e7os do Doni em TypeScript: Result, ids, casos de uso, erros, config, logs, OpenTelemetry, health, JWT e outbox.",
+	"description": "Kit dos serviços do Doni em TypeScript: Result, ids, casos de uso, erros, config, logs, OpenTelemetry, health, JWT, outbox e ajudantes de teste.",
 	"license": "MIT",
 	"type": "module",
 	"exports": {
@@ -39,10 +39,20 @@
 		"@nestjs/core": "catalog:",
 		"@nestjs/platform-fastify": "catalog:",
 		"@opentelemetry/api": "catalog:",
+		"@testcontainers/postgresql": "catalog:",
 		"drizzle-orm": "catalog:",
 		"fastify": "catalog:",
+		"pg": "catalog:",
 		"reflect-metadata": "catalog:",
 		"rxjs": "catalog:"
+	},
+	"peerDependenciesMeta": {
+		"@testcontainers/postgresql": {
+			"optional": true
+		},
+		"pg": {
+			"optional": true
+		}
 	},
 	"devDependencies": {
 		"@bufbuild/protobuf": "catalog:",
