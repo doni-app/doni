@@ -17,7 +17,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createOutbox, outbox } from "./index.js";
 
 const events = createOutbox({ source: "identity", topic: "doni.identity.v1" });
-const userId = "0193b0c6-7d2e-7c3a-9f10-2b5d8e4a1c00";
+// O `sub` do Zitadel (ADR 0095).
+const userId = "293087340529958913";
 const occurredAt = new Date("2026-12-14T15:00:00.000Z");
 
 function userRegistered() {

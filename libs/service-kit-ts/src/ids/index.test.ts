@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { defineId, type IdOf, InvalidIdError } from "./index.js";
+import { defineId, type IdOf, InvalidIdError, UserId } from "./index.js";
 
 const CampaignId = defineId("CampaignId");
 type CampaignId = IdOf<typeof CampaignId>;
@@ -47,5 +47,21 @@ describe("defineId", () => {
 		// @ts-expect-error: um DonationId não serve onde se espera um CampaignId
 		take(DonationId.new());
 		take(CampaignId.new());
+	});
+});
+
+describe("UserId", () => {
+	it("aceita o sub do Zitadel (ADR 0095)", () => {
+		const id = UserId.from("293087340529958913");
+		expect(id.value).toBe("293087340529958913");
+		expect(UserId.isValid("293087340529958913")).toBe(true);
+	});
+
+	it("recusa UUID, texto e números longos demais", () => {
+		expect(() => UserId.from("0193b0c6-7d2e-7c3a-9f10-2b5d8e4a1c00")).toThrow(
+			"invalid UserId: expected a Zitadel subject",
+		);
+		expect(UserId.isValid("")).toBe(false);
+		expect(UserId.isValid("1".repeat(65))).toBe(false);
 	});
 });

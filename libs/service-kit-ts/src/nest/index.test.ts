@@ -45,7 +45,7 @@ beforeAll(async () => {
 		.setProtectedHeader({ alg: "RS256", kid: "k1" })
 		.setIssuer(issuer)
 		.setAudience(audience)
-		.setSubject("0193b0c6-7d2e-7c3a-9f10-2b5d8e4a1c00")
+		.setSubject("293087340529958913")
 		.setExpirationTime("5m")
 		.sign(privateKey);
 
@@ -71,7 +71,7 @@ beforeAll(async () => {
 					const user = currentUser(context);
 					return create(GetMeResponseSchema, {
 						profile: {
-							userId: user.id,
+							userId: user.id.value,
 							displayName: nest.get<string>(GREETING),
 						},
 					});
@@ -122,7 +122,7 @@ describe("createService", () => {
 
 	it("RPC com token: o handler recebe o usuário", async () => {
 		const res = await client.getMe({}, auth());
-		expect(res.profile?.userId).toBe("0193b0c6-7d2e-7c3a-9f10-2b5d8e4a1c00");
+		expect(res.profile?.userId).toBe("293087340529958913");
 		expect(res.profile?.displayName).toBe("olá");
 	});
 

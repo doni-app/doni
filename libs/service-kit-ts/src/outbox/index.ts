@@ -34,7 +34,7 @@ import { bytea, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 export const outbox = pgTable("outbox", {
 	id: uuid("id").primaryKey(),
 	topic: text("topic").notNull(),
-	aggregateId: uuid("aggregate_id").notNull(),
+	aggregateId: text("aggregate_id").notNull(),
 	type: text("type").notNull(),
 	source: text("source").notNull(),
 	occurredAt: timestamp("occurred_at", {
@@ -51,7 +51,7 @@ export interface IntegrationEvent<Desc extends DescMessage> {
 	/** O schema gerado do `.proto`, como `UserRegisteredSchema`. */
 	schema: Desc;
 	message: MessageShape<Desc>;
-	/** Id do agregado: vira a chave da mensagem no Kafka. */
+	/** Id do agregado (ou o `UserId`, ADR 0095): vira a chave da mensagem no Kafka. */
 	aggregateId: string;
 	occurredAt: Date;
 }

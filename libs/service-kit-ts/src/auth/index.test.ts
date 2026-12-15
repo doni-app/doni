@@ -15,7 +15,7 @@ const audience = "doni-project";
 
 let sign: (
 	claims?: Record<string, unknown>,
-	opts?: { iss?: string; exp?: string },
+	opts?: { iss?: string; exp?: string; sub?: string },
 ) => Promise<string>;
 let keys: ReturnType<typeof createLocalJWKSet>;
 
@@ -29,7 +29,7 @@ beforeAll(async () => {
 			.setProtectedHeader({ alg: "RS256", kid: "k1" })
 			.setIssuer(opts.iss ?? issuer)
 			.setAudience(audience)
-			.setSubject("293087340529958913")
+			.setSubject(opts.sub ?? "293087340529958913")
 			.setIssuedAt()
 			.setExpirationTime(opts.exp ?? "5m")
 			.sign(privateKey);
@@ -69,8 +69,18 @@ describe("authInterceptor", () => {
 		const user = await run(
 			request(`Bearer ${await sign({ locale: "pt-BR" })}`),
 		);
-		expect(user?.id).toBe("293087340529958913");
+		expect(user?.id.value).toBe("293087340529958913");
 		expect(user?.claims.locale).toBe("pt-BR");
+	});
+
+	it("sub que não é id do Zitadel: unauthenticated", async () => {
+		const token = await sign(
+			{},
+			{ sub: "0193b0c6-7d2e-7c3a-9f10-2b5d8e4a1c00" },
+		);
+		expect(await codeOf(run(request(`Bearer ${token}`)))).toBe(
+			Code.Unauthenticated,
+		);
 	});
 
 	it("sem token: unauthenticated", async () => {

@@ -31,10 +31,11 @@ import {
 	type JWTVerifyGetKey,
 	jwtVerify,
 } from "jose";
+import { UserId } from "../ids/index.js";
 
 export interface AuthenticatedUser {
-	/** O `sub` do token: o id do usuário no Zitadel. */
-	id: string;
+	/** O `sub` do token: o id do usuário no Zitadel (ADR 0095). */
+	id: UserId;
 	claims: JWTPayload;
 }
 
@@ -89,7 +90,12 @@ async function verify(
 		});
 		if (!payload.sub)
 			throw new ConnectError("token without subject", Code.Unauthenticated);
-		return { id: payload.sub, claims: payload };
+		if (!UserId.isValid(payload.sub))
+			throw new ConnectError(
+				"token subject is not a user id",
+				Code.Unauthenticated,
+			);
+		return { id: UserId.from(payload.sub), claims: payload };
 	} catch (error) {
 		if (error instanceof ConnectError) throw error;
 		if (
