@@ -1,5 +1,5 @@
 # Versões das ferramentas do projeto. Rode `mise install` depois de clonar.
-# Rust, Elixir e atlas entram aqui quando os serviços chegarem.
+# Rust e Elixir entram aqui quando os serviços chegarem.
 
 [tools]
 node = "26.15.0"
@@ -9,3 +9,16 @@ buf = "1.76.0"
 # Go: lint (lista em .golangci.yml) e formatação (docs/linguagens/go.md)
 golangci-lint = "2.16.0"
 gofumpt = "0.12.0"
+
+# Atlas Community (Apache 2.0), para as migrações de todos os serviços (ADR 0022).
+# O registro do mise aponta para um endereço que não tem a versão Community
+# fixada, então o download é direto do servidor da Ariga.
+[tools."http:atlas-community"]
+version = "1.4.0"
+bin = "atlas"
+
+[tools."http:atlas-community".platforms]
+linux-x64 = { url = "https://atlasbinaries.com/atlas/atlas-community-linux-amd64-v{{version}}" }
+linux-arm64 = { url = "https://atlasbinaries.com/atlas/atlas-community-linux-arm64-v{{version}}" }
+macos-x64 = { url = "https://atlasbinaries.com/atlas/atlas-community-darwin-amd64-v{{version}}" }
+macos-arm64 = { url = "https://atlasbinaries.com/atlas/atlas-community-darwin-arm64-v{{version}}" }
