@@ -117,7 +117,7 @@ schema.ts ──drizzle-kit export──▶ tmp/schema.sql (fora do git)
 
 - O Atlas calcula as diferenças num Postgres descartável (`docker://postgres/18.7-alpine`), então precisa do Docker.
 - Nunca edite uma migração que já foi para a `develop`: crie outra.
-- O `drizzle-kit` pede a permissão `skills` do pnpm (instalar skills de agente que vêm no pacote). Está pendente, sem aprovação.
+- O `drizzle-kit` pede a permissão `skills` do pnpm (instalar skills de agente que vêm no pacote). Ela está negada em `permissions` no `pnpm-workspace.yaml`: as nossas skills ficam em `.agents/skills`.
 
 ## Kafka
 

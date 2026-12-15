@@ -116,3 +116,10 @@ allowBuilds:
   # o Testcontainers fala com o Docker pelo socket local, sem SSH.
   ssh2: false
   cpu-features: false
+
+# Outras permissões que um pacote pede ao pnpm (false = negada).
+permissions:
+  drizzle-kit:
+    # Instalaria skills de agente que vêm no pacote. As nossas ficam em .agents/skills,
+    # escritas e revisadas por nós; as do drizzle-kit falam do `drizzle-kit migrate`, que não usamos (ADR 0022).
+    skills: false
