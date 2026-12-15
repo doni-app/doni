@@ -4,6 +4,7 @@ go 1.27.5
 
 require (
 	connectrpc.com/connect v1.21.1
+	github.com/caarlos0/env/v11 v11.4.2
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/metric v1.48.0
