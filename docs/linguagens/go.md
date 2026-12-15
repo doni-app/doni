@@ -30,7 +30,7 @@ O `libs/service-kit-go` traz as peças comuns, uma por pacote ([0061](../adr/006
 
 ```
 domainerr  erros de domínio: NotFound, Rule, PermissionDenied (0056)
-id         ids tipados com UUIDv7 (0051)
+id         ids tipados com UUIDv7 (0051) e o UserID, o sub do Zitadel (0095)
 usecase    UseCase[I,O], Instrumented e a porta UnitOfWork (0046, 0055)
 rpcerr     erro → código do ConnectRPC
 config     caarlos0/env com PORT e LOG_LEVEL de base (0080)
@@ -141,6 +141,7 @@ cfg, err := env.ParseAs[Config]() // faltou uma → erro dizendo qual
 - O serviço sobe mesmo com o Zitadel fora do ar: as chaves chegam em segundo plano, e até lá os pedidos com token recebem `unavailable`.
 - Um token assinado com uma chave desconhecida (o Zitadel trocou a chave) faz o cache buscar de novo, no máximo uma vez a cada 30 s.
 - As chaves do JWKS precisam ter o campo `alg`: o jwx não confia no `alg` do token. O Zitadel publica com `alg`.
+- Um token cujo `sub` não é um id do Zitadel (só dígitos) recebe `unauthenticated` ([0095](../adr/0095-id-do-usuario-e-o-sub-do-zitadel.md)).
 
 ## Ids
 
@@ -150,6 +151,8 @@ cfg, err := env.ParseAs[Config]() // faltou uma → erro dizendo qual
 type donation struct{}
 type DonationID = id.ID[donation] // não se mistura com CampaignID
 ```
+
+O usuário é a exceção ([0095](../adr/0095-id-do-usuario-e-o-sub-do-zitadel.md)): o id dele é o `sub` do Zitadel, um número em texto. O tipo é `id.UserID`, que vem pronto do `auth.CurrentUser(ctx)`; de um evento ou do banco, use `id.ParseUserID`. Por isso o `AggregateID` da outbox é `string`: passe `donationID.String()` ou `userID.String()`.
 
 ## Rastreio e métricas
 

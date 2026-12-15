@@ -16,12 +16,44 @@ A coluna "Versão" é a da decisão. Depois que o código existe, vale o que est
 | Injeção             | por token, sem `emitDecoratorMetadata`          | —                       | metadata de tipos                                                       |
 | Build               | `tsc` + `pnpm deploy --prod`                    | —                       | tsdown/esbuild, `nest build` com SWC                                    |
 | Banco               | `pg` + Drizzle 1.0                              | 8.23.1 / 1.0.0-rc.6     | postgres.js, Drizzle 0.45                                               |
+| Migrações           | Atlas Community + `drizzle-kit export`          | 1.4.0 / 1.0.0-rc.6      | `drizzle-kit migrate`, Atlas oficial (licença fechada)                  |
 | Kafka               | `@platformatic/kafka`                           | 2.21.0                  | `@confluentinc/kafka-javascript`, `kafkajs`                             |
 | Logs                | pino + `nestjs-pino`                            | 10.4.0 / 5.3.2          | logger do Nest em JSON                                                  |
 | Configuração        | Zod 4                                           | 4.6.7                   | Valibot, à mão                                                          |
 | Rastreio e métricas | `sdk-node` + lista explícita de instrumentações | 0.302.0                 | `auto-instrumentations-node`, `instrumentation-fastify` (descontinuada) |
 | JWT                 | `jose`                                          | 6.3.1                   | —                                                                       |
 | Testes              | Vitest + Testcontainers                         | 5.1.2 / 12.2.2          | —                                                                       |
+
+## O modelo: identity
+
+O `apps/identity` é o serviço para copiar ([0076](../adr/0076-esqueletos-dos-servicos-antes-das-issues.md)): três casos de uso, do RPC à outbox, com teste de integração.
+
+```
+apps/identity/
+├── src/
+│   ├── domain/                 Account (agregado), DisplayName, eventos e erros
+│   ├── application/
+│   │   ├── ports/              AccountRepository, ProfileReader, Clock
+│   │   ├── commands/           register-account/, update-profile/ (com o teste ao lado)
+│   │   ├── queries/            get-me/
+│   │   └── testing/fakes.ts    portas em memória, fora do build
+│   ├── entrypoints/connect/    identity.handler.ts (+ teste de integração)
+│   ├── infrastructure/
+│   │   ├── postgres/           schema.ts (Drizzle), repositório, leitor, tradutor de eventos
+│   │   └── system-clock.ts
+│   ├── identity.module.ts      a única peça que conhece o Nest (0057)
+│   ├── config.ts               Zod
+│   ├── instrumentation.ts      OTel, carregado com --import
+│   └── main.ts
+├── migrations/                 Atlas (no git)
+├── atlas.hcl, drizzle.config.ts
+└── Dockerfile
+```
+
+- **Camadas:** o Biome barra, em `domain/` e `application/`, imports de Nest, Fastify, Drizzle, `pg`, Connect, contratos gerados e das camadas de fora (`noRestrictedImports` por pasta no `biome.json`, [0046](../adr/0046-arquitetura-hexagonal-com-habitos-da-clean.md)). Do kit, entram só `result`, `ids` e `use-case`.
+- **Ids de usuário:** `UserId.from(sub)`, e não um UUIDv7 ([0095](../adr/0095-id-do-usuario-e-o-sub-do-zitadel.md)). O `currentUser(context).id` já é um `UserId`.
+- **Idempotência:** o `RegisterAccount` devolve a conta que já existe. Se dois pedidos chegam juntos, o `save` usa `insert … on conflict do nothing` e só quem inseriu grava o evento.
+- **Fakes:** os testes dos casos de uso usam portas em memória (`application/testing/fakes.ts`), sem Nest e sem banco.
 
 ## Servidor HTTP
 
@@ -54,9 +86,38 @@ O jeito clássico do Nest descobre o que injetar pelo tipo dos parâmetros do co
 
 **`tsc`** (project references, como nas libs) e **`pnpm deploy --prod`**, que gera uma pasta só com o serviço e as dependências de produção. O serviço roda com `node --import ./instrumentation.js dist/main.js`: no ESM, o OpenTelemetry precisa carregar antes de tudo. Sem empacotar num arquivo só, o OTel reconhece as bibliotecas, e os stack traces ficam legíveis. A imagem fica um pouco maior.
 
+**Dockerfile** ([0082](../adr/0082-um-dockerfile-com-estagios-dev-e-prod.md)), com o contexto na raiz do repositório:
+
+```
+docker build -f apps/identity/Dockerfile --target prod -t doni/identity .
+```
+
+- `deps`: `node:26.15.0-trixie-slim`, o pnpm 12.28.0 pelo `npm` (o Node 25 tirou o corepack), e o `buf` e o Go copiados das imagens oficiais, para gerar o código dos contratos ([0071](../adr/0071-codigo-gerado-dos-contratos-fora-do-git.md)).
+- `dev`: `tsc --watch` e `node --watch`, para o Tilt.
+- `build` → `prod`: `pnpm deploy --prod` e a `distroless/nodejs26-debian13:nonroot`, fixada pelo digest. A distroless não tem tag por versão do Node; o digest garante a mesma imagem até o Renovate trocar.
+- O `.dockerignore` da raiz serve a todos os serviços.
+
 ## Banco
 
 **`pg`** (node-postgres), que tem instrumentação oficial do OpenTelemetry, e **Drizzle 1.0** ([0022](../adr/0022-sql-primeiro-e-migracoes-com-atlas.md)). A 1.0 ainda é RC: começar nela evita migrar o código depois, e as migrações são do Atlas, o que diminui o risco. Rever quando a 1.0 estável sair.
+
+**Migrações com o Atlas Community.** O esquema nasce no Drizzle (`src/infrastructure/postgres/schema.ts`, que também reexporta a `outbox` do kit) e vira migração assim:
+
+```
+schema.ts ──drizzle-kit export──▶ tmp/schema.sql (fora do git)
+                                        │
+              atlas migrate diff ───────┴──▶ migrations/<data>_<nome>.sql + atlas.sum (no git)
+```
+
+| Comando                                | O que faz                                           |
+| -------------------------------------- | --------------------------------------------------- |
+| `nx run identity:db:diff --name=add_x` | gera a migração do que mudou no `schema.ts`         |
+| `nx run identity:db:lint`              | avisa de mudança destrutiva na última migração      |
+| `nx run identity:db:validate`          | confere o `atlas.sum` (ninguém editou uma migração) |
+
+- O Atlas calcula as diferenças num Postgres descartável (`docker://postgres/18.7-alpine`), então precisa do Docker.
+- Nunca edite uma migração que já foi para a `develop`: crie outra.
+- O `drizzle-kit` pede a permissão `skills` do pnpm (instalar skills de agente que vêm no pacote). Está pendente, sem aprovação.
 
 ## Kafka
 
@@ -99,10 +160,11 @@ startTelemetry({ service: "identity" });
 
 ## JWT
 
-**`jose`**, que valida com o JWKS do Zitadel em cache ([0083](../adr/0083-servicos-validam-o-jwt.md)) e não tem dependências. No kit, o `authInterceptor` do Connect põe o usuário no contexto, e o handler o lê com `currentUser(context)`.
+**`jose`**, que valida com o JWKS do Zitadel em cache ([0083](../adr/0083-servicos-validam-o-jwt.md)) e não tem dependências. No kit, o `authInterceptor` do Connect põe o usuário no contexto, e o handler o lê com `currentUser(context)`. O `id` é um `UserId` ([0095](../adr/0095-id-do-usuario-e-o-sub-do-zitadel.md)); um token cujo `sub` não é só dígitos recebe `unauthenticated`.
 
 ## Testes
 
 **Vitest** ([0035](../adr/0035-vitest-e-jest-para-testes.md)) e **Testcontainers** com o Postgres de verdade (`postgres:18.7-alpine`) ([0036](../adr/0036-playwright-maestro-e-testcontainers.md)). É preciso ter o Docker rodando.
 
 - O `testcontainers` traz o `ssh2` e o `cpu-features`, que tentam compilar bindings nativos de SSH. Ficam bloqueados no `allowBuilds`: o Testcontainers fala com o Docker pelo socket local.
+- **`@doni/service-kit-ts/testing`**: `startPostgres({ migrations })` sobe o Postgres e aplica os `.sql` de `migrations/` em ordem, sem o binário do Atlas. O teste de integração do identity é o exemplo.
