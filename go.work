@@ -1,3 +1,6 @@
 go 1.27.5
 
-use ./libs/contracts
+use (
+	./libs/contracts
+	./libs/service-kit-go
+)
