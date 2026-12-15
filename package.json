@@ -19,6 +19,7 @@
 		"@commitlint/cli": "21.3.0",
 		"@commitlint/config-conventional": "21.3.0",
 		"@commitlint/config-nx-scopes": "21.3.0",
+		"@nx-go/nx-go": "24.0.0",
 		"@nx/js": "24.1.1",
 		"lefthook": "2.3.2",
 		"nx": "24.1.1",

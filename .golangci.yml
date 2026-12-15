@@ -1,0 +1,41 @@
+# Lint do Go (docs/linguagens/go.md). Roda pelo Nx: `pnpm nx lint <projeto>`.
+# Cada linter da lista pega um erro real; os polêmicos (wrapcheck, varnamelen) ficam de fora.
+version: "2"
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - exhaustive
+    - gosec
+    - nilerr
+  settings:
+    depguard:
+      rules:
+        # O domínio não importa nada de fora dele, a não ser as peças neutras do kit (ADR 0046).
+        domain:
+          files: ["**/internal/domain/**"]
+          allow:
+            - $gostd
+            - github.com/doni-app/doni/libs/service-kit-go/domainerr
+            - github.com/doni-app/doni/libs/service-kit-go/id
+        # A aplicação não importa driver de banco, framework nem os tipos gerados do .proto.
+        application:
+          files: ["**/internal/application/**"]
+          deny:
+            - pkg: github.com/jackc/pgx
+              desc: a aplicação fala com o banco pelas portas (ADR 0046)
+            - pkg: connectrpc.com
+              desc: o adaptador em entrypoints/ traduz o RPC (ADR 0046)
+            - pkg: github.com/doni-app/doni/libs/contracts
+              desc: o caso de uso tem Input e Output próprios (ADR 0046)
+            - pkg: github.com/twmb/franz-go
+              desc: o Kafka fica em entrypoints/ (ADR 0046)
+    exhaustive:
+      default-signifies-exhaustive: true
+
+formatters:
+  enable:
+    - gofumpt

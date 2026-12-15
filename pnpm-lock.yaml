@@ -413,6 +413,9 @@ importers:
       '@commitlint/config-nx-scopes':
         specifier: 21.3.0
         version: 21.3.0(nx@24.1.1(typescript@6.0.3))
+      '@nx-go/nx-go':
+        specifier: 24.0.0
+        version: 24.0.0(nx@24.1.1(typescript@6.0.3))
       '@nx/js':
         specifier: 24.1.1
         version: 24.1.1(@babel/traverse@7.29.17(supports-color@7.2.0))(nx@24.1.1(typescript@6.0.3))(supports-color@7.2.0)(typescript@6.0.3)
@@ -2232,6 +2235,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@nx-go/nx-go@24.0.0':
+    resolution: {integrity: sha512-mZsrQp4tUwnxTc+L1Tva3DxlG9wtVkz8lsBrSSLDL8dtCPWL3jnWYSdya12CVKlqH1QGzqzkvdIrUbbyNP+ZzA==}
 
   '@nx/devkit@24.1.1':
     resolution: {integrity: sha512-tjCi/nz6ehYAq826lzwUYCLwJh7pCJXWtUr/RpVMsnmtauqDLoO7tTyXA13UXnyjwA4I6B8TjGs0g4hhAGHHhQ==}
@@ -8349,6 +8355,13 @@ snapshots:
 
   '@noxcturnal/noxcturnal-win32-x64-msvc@0.2.2':
     optional: true
+
+  '@nx-go/nx-go@24.0.0(nx@24.1.1(typescript@6.0.3))':
+    dependencies:
+      '@nx/devkit': 24.1.1(nx@24.1.1(typescript@6.0.3))
+      tslib: 2.9.1
+    transitivePeerDependencies:
+      - nx
 
   '@nx/devkit@24.1.1(nx@24.1.1(typescript@6.0.3))':
     dependencies:

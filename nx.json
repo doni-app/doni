@@ -5,13 +5,15 @@
 	"namedInputs": {
 		"default": ["{projectRoot}/**/*", "sharedGlobals"],
 		"production": ["default"],
-		"sharedGlobals": ["{workspaceRoot}/mise.toml"]
+		"sharedGlobals": ["{workspaceRoot}/mise.toml", "{workspaceRoot}/go.work"]
 	},
 	"plugins": [
 		{
 			"plugin": "@nx/js/typescript",
 			"options": {
-				"typecheck": { "targetName": "typecheck" },
+				"typecheck": {
+					"targetName": "typecheck"
+				},
 				"build": {
 					"targetName": "build",
 					"configName": "tsconfig.lib.json",
@@ -19,6 +21,23 @@
 					"watchDepsName": "watch-deps"
 				}
 			}
+		},
+		"@nx-go/nx-go"
+	],
+	"targetDefaults": {
+		"@nx-go/nx-go:lint": {
+			"options": {
+				"linter": "golangci-lint",
+				"args": ["run"]
+			},
+			"inputs": [
+				"{projectRoot}/go.mod",
+				"{projectRoot}/go.sum",
+				"{projectRoot}/**/*.go",
+				"{workspaceRoot}/go.work",
+				"{workspaceRoot}/.golangci.yml",
+				"{workspaceRoot}/mise.toml"
+			]
 		}
-	]
+	}
 }

@@ -8,6 +8,11 @@ pre-commit:
     - name: biome
       run: node_modules/.bin/biome check --write --no-errors-on-unmatched --files-ignore-unknown=true --colors=off {staged_files}
       stage_fixed: true
+    # gofumpt formata os .go do commit (o mise põe o binário no PATH; ADR 0042).
+    - name: gofumpt
+      glob: "*.go"
+      run: mise exec -- gofumpt -w {staged_files}
+      stage_fixed: true
 
 # Depois de escrever a mensagem: commitlint confere o formato.
 commit-msg:
