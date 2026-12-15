@@ -9,7 +9,7 @@
 //	return r.tx.Do(ctx, func(ctx context.Context) error {
 //		q := postgres.Conn(ctx, r.pool)
 //		// … grava o agregado com q …
-//		row, err := events.Row(ctx, outbox.Event{Message: msg, AggregateID: user.ID.UUID(), OccurredAt: now})
+//		row, err := events.Row(ctx, outbox.Event{Message: msg, AggregateID: user.ID.String(), OccurredAt: now})
 //		if err != nil {
 //			return err
 //		}
@@ -49,7 +49,9 @@ type Event struct {
 	// Message é o evento gerado do .proto, como *identityv1.UserRegistered.
 	Message proto.Message
 	// AggregateID vira a chave da mensagem no Kafka (ordem por agregado).
-	AggregateID uuid.UUID
+	// É texto porque o id do usuário é o sub do Zitadel (ADR 0095): passe
+	// id.String() ou userID.String().
+	AggregateID string
 	OccurredAt  time.Time
 }
 
@@ -57,7 +59,7 @@ type Event struct {
 type Row struct {
 	ID          uuid.UUID
 	Topic       string
-	AggregateID uuid.UUID
+	AggregateID string
 	Type        string
 	Source      string
 	OccurredAt  time.Time

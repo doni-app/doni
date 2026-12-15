@@ -48,9 +48,9 @@ func TestRowAndInsert_WriteTheEventInsideTheTransaction(t *testing.T) {
 	defer span.End()
 
 	events := outbox.New(outbox.Options{Source: "identity", Topic: "doni.identity.v1"})
-	userID := uuid.NewV7()
+	userID := "345377791925026818" // o sub do Zitadel (ADR 0095)
 	occurred := time.Date(2026, 12, 15, 10, 0, 0, 0, time.UTC)
-	msg := &identityv1.UserRegistered{UserId: userID.String(), OccurredAt: timestamppb.New(occurred)}
+	msg := &identityv1.UserRegistered{UserId: userID, OccurredAt: timestamppb.New(occurred)}
 
 	err := postgres.NewTransactor(pool).Do(ctx, func(ctx context.Context) error {
 		row, err := events.Row(ctx, outbox.Event{Message: msg, AggregateID: userID, OccurredAt: occurred})
@@ -62,10 +62,10 @@ func TestRowAndInsert_WriteTheEventInsideTheTransaction(t *testing.T) {
 	require.NoError(t, err)
 
 	var (
-		id, aggregateID           uuid.UUID
-		topic, typ, source, tpStr string
-		at                        time.Time
-		payload                   []byte
+		id                                     uuid.UUID
+		aggregateID, topic, typ, source, tpStr string
+		at                                     time.Time
+		payload                                []byte
 	)
 	require.NoError(t, pool.QueryRow(context.Background(),
 		`SELECT id, topic, aggregate_id, type, source, occurred_at, traceparent, payload FROM outbox`,
@@ -86,7 +86,7 @@ func TestRowAndInsert_WriteTheEventInsideTheTransaction(t *testing.T) {
 func TestRow_WithoutASpanLeavesTraceparentNull(t *testing.T) {
 	events := outbox.New(outbox.Options{Source: "identity", Topic: "doni.identity.v1"})
 
-	row, err := events.Row(context.Background(), outbox.Event{Message: &identityv1.UserRegistered{}, AggregateID: uuid.NewV7()})
+	row, err := events.Row(context.Background(), outbox.Event{Message: &identityv1.UserRegistered{}, AggregateID: "2930"})
 
 	require.NoError(t, err)
 	assert.Nil(t, row.Traceparent)

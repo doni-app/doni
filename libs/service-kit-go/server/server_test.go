@@ -42,14 +42,14 @@ func (identity) GetMe(ctx context.Context, _ *connect.Request[identityv1.GetMeRe
 	if err != nil {
 		return nil, err
 	}
-	switch user.ID {
-	case "missing":
+	switch user.ID.String() {
+	case "404":
 		return nil, errProfileNotFound
-	case "boom":
+	case "500":
 		return nil, errors.New(`select from profiles where email = 'ana@x.com': connection reset`)
 	}
 	return connect.NewResponse(&identityv1.GetMeResponse{
-		Profile: &identityv1.Profile{UserId: user.ID, DisplayName: "Ana"},
+		Profile: &identityv1.Profile{UserId: user.ID.String(), DisplayName: "Ana"},
 	}), nil
 }
 
@@ -155,11 +155,11 @@ func TestServer_TranslatesErrorsThroughTheInterceptors(t *testing.T) {
 	_, err := getMe(t, client, "")
 	assert.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 
-	_, err = getMe(t, client, f.token(t, "missing"))
+	_, err = getMe(t, client, f.token(t, "404"))
 	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
 	assert.Contains(t, err.Error(), "PROFILE_NOT_FOUND")
 
-	_, err = getMe(t, client, f.token(t, "boom"))
+	_, err = getMe(t, client, f.token(t, "500"))
 	assert.Equal(t, connect.CodeInternal, connect.CodeOf(err))
 	assert.NotContains(t, err.Error(), "ana@x.com")
 }

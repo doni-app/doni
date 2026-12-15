@@ -7,7 +7,7 @@
 CREATE TABLE outbox (
 	id uuid PRIMARY KEY,
 	topic text NOT NULL,
-	aggregate_id uuid NOT NULL,
+	aggregate_id text NOT NULL,
 	type text NOT NULL,
 	source text NOT NULL,
 	occurred_at timestamptz NOT NULL,

@@ -33,12 +33,14 @@ import (
 	"github.com/lestrrat-go/httprc/v3"
 	"github.com/lestrrat-go/jwx/v3/jwk"
 	"github.com/lestrrat-go/jwx/v3/jwt"
+
+	"github.com/doni-app/doni/libs/service-kit-go/id"
 )
 
 // User é quem fez o pedido.
 type User struct {
-	// ID é o sub do token: o id do usuário no Zitadel.
-	ID string
+	// ID é o sub do token: o id do usuário no Zitadel (ADR 0095).
+	ID id.UserID
 	// Token traz as outras claims.
 	Token jwt.Token
 }
@@ -182,7 +184,11 @@ func (v *verifier) verify(ctx context.Context, token string) (User, error) {
 	if !ok || sub == "" {
 		return User{}, connect.NewError(connect.CodeUnauthenticated, errors.New("token without subject"))
 	}
-	return User{ID: sub, Token: tok}, nil
+	userID, err := id.ParseUserID(sub)
+	if err != nil {
+		return User{}, connect.NewError(connect.CodeUnauthenticated, errors.New("token subject is not a user id"))
+	}
+	return User{ID: userID, Token: tok}, nil
 }
 
 func (v *verifier) parse(token string, set jwk.Set) (jwt.Token, error) {

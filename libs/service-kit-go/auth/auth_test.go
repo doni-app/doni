@@ -20,6 +20,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/doni-app/doni/libs/service-kit-go/auth"
+	"github.com/doni-app/doni/libs/service-kit-go/id"
 )
 
 const (
@@ -101,7 +102,7 @@ func TestInterceptor_ValidTokenPutsTheUserInTheContext(t *testing.T) {
 
 	require.NoError(t, err)
 	require.True(t, found)
-	assert.Equal(t, "2930", user.ID)
+	assert.Equal(t, "2930", user.ID.String())
 }
 
 func TestInterceptor_WithoutTokenIsUnauthenticatedUnlessPublic(t *testing.T) {
@@ -121,12 +122,13 @@ func TestInterceptor_RejectsBadTokens(t *testing.T) {
 	other := newSigner(t, "k1")
 	i := withKeys(t, s)
 	cases := map[string]string{
-		"vencido":         s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Expiration(time.Now().Add(-time.Hour)) }),
-		"outro emissor":   s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Issuer("https://evil") }),
-		"outra audiência": s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Audience([]string{"other"}) }),
-		"sem sub":         s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Subject("") }),
-		"outra chave":     other.token(t, nil),
-		"lixo":            "not.a.jwt",
+		"vencido":          s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Expiration(time.Now().Add(-time.Hour)) }),
+		"outro emissor":    s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Issuer("https://evil") }),
+		"outra audiência":  s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Audience([]string{"other"}) }),
+		"sem sub":          s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Subject("") }),
+		"sub não numérico": s.token(t, func(b *jwt.Builder) *jwt.Builder { return b.Subject("0193b0c6-7d2e-7c3a-9f10-2b5d8e4a1c00") }),
+		"outra chave":      other.token(t, nil),
+		"lixo":             "not.a.jwt",
 	}
 	for name, token := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -143,9 +145,9 @@ func TestCurrentUser_UnauthenticatedWithoutUser(t *testing.T) {
 	_, err := auth.CurrentUser(context.Background())
 	assert.Equal(t, connect.CodeUnauthenticated, codeOf(err))
 
-	u, err := auth.CurrentUser(auth.WithUser(context.Background(), auth.User{ID: "1"}))
+	u, err := auth.CurrentUser(auth.WithUser(context.Background(), auth.User{ID: id.MustParseUserID("1")}))
 	require.NoError(t, err)
-	assert.Equal(t, "1", u.ID)
+	assert.Equal(t, "1", u.ID.String())
 }
 
 // jwksServer serve o JWKS da vez; down faz responder 503.
@@ -188,7 +190,7 @@ func TestInterceptor_FetchesTheZitadelJWKS(t *testing.T) {
 	user, _, err := call(t, remote(t, server), procedure, "Bearer "+s.token(t, nil))
 
 	require.NoError(t, err)
-	assert.Equal(t, "2930", user.ID)
+	assert.Equal(t, "2930", user.ID.String())
 }
 
 func TestInterceptor_StartsWithZitadelDownAndAnswersUnavailable(t *testing.T) {
@@ -215,7 +217,7 @@ func TestInterceptor_RefetchesWhenZitadelRotatesTheKey(t *testing.T) {
 	user, _, err := call(t, i, procedure, "Bearer "+rotated.token(t, nil))
 
 	require.NoError(t, err)
-	assert.Equal(t, "2930", user.ID)
+	assert.Equal(t, "2930", user.ID.String())
 
 	// Um segundo token desconhecido logo depois não faz outra busca.
 	before := server.calls.Load()
