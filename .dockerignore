@@ -1,0 +1,14 @@
+# O contexto do docker build é a raiz do repositório (os Dockerfiles ficam em
+# apps/<serviço>/). Fica de fora o que é gerado ou local: a imagem gera de novo.
+.git
+**/node_modules
+**/dist
+**/out-tsc
+**/tmp
+**/coverage
+**/storybook-static
+**/*.tsbuildinfo
+.nx
+libs/contracts/gen
+.env
+.env.*
