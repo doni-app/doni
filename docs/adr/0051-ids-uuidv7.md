@@ -43,3 +43,7 @@ Escolhida: **UUIDv7 em todos os agregados**, com um **tipo próprio por agregado
 
 - Bom: curto.
 - Ruim: revela o volume (doação nº 1.532) e não pode ser gerado offline.
+
+## Mais informações
+
+- Exceção: o id do usuário é o `sub` do Zitadel, e não um UUIDv7 ([0095](0095-id-do-usuario-e-o-sub-do-zitadel.md)).

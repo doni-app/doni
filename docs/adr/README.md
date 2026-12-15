@@ -170,6 +170,12 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | [0093](0093-chat-entre-pods-com-cluster-erlang.md) | Chat e presença entre pods com um cluster Erlang (`libcluster`) | 2026-12-14 |
 | [0094](0094-grpc-no-communication.md)              | gRPC no communication, com uma porta própria se for preciso     | 2026-12-14 |
 
+## Serviços: identity (6.3)
+
+| Nº                                               | Decisão                                               | Data       |
+| ------------------------------------------------ | ----------------------------------------------------- | ---------- |
+| [0095](0095-id-do-usuario-e-o-sub-do-zitadel.md) | O id do usuário é o `sub` do Zitadel, e não um UUIDv7 | 2026-12-15 |
+
 ## Guias das linguagens
 
 A escolha de bibliotecas e ferramentas de cada linguagem fica num guia, e não em ADRs:

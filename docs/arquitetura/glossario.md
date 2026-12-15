@@ -10,12 +10,12 @@ Regras:
 
 ## Identidade e acesso · `identity`
 
-| Termo              | No código            | O que é                                                                                               |
-| ------------------ | -------------------- | ----------------------------------------------------------------------------------------------------- |
-| Usuário            | `User`               | Uma pessoa com conta. A identidade é o `sub` do Zitadel.                                              |
-| Conta              | `Account`            | O cadastro do usuário no Doni (`RegisterAccount`), feito depois do cadastro no Zitadel.               |
-| Contato verificado | `ContactVerified`    | Telefone ou e-mail confirmado por código. Colaborador só entra numa equipe com telefone verificado.   |
-| Doador             | `Donor` (`donor_id`) | Um usuário que oferece itens ou faz Pix. Não é um agregado próprio: é o papel do usuário numa doação. |
+| Termo              | No código            | O que é                                                                                                            |
+| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Usuário            | `User`               | Uma pessoa com conta. A identidade é o `sub` do Zitadel ([0095](../adr/0095-id-do-usuario-e-o-sub-do-zitadel.md)). |
+| Conta              | `Account`            | O cadastro do usuário no Doni (`RegisterAccount`), feito depois do cadastro no Zitadel.                            |
+| Contato verificado | `ContactVerified`    | Telefone ou e-mail confirmado por código. Colaborador só entra numa equipe com telefone verificado.                |
+| Doador             | `Donor` (`donor_id`) | Um usuário que oferece itens ou faz Pix. Não é um agregado próprio: é o papel do usuário numa doação.              |
 
 ## Entidades e equipe · `organization`
 
