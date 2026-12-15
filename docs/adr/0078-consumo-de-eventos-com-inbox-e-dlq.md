@@ -38,3 +38,6 @@ evento ─▶ BEGIN
 ## Mais informações
 
 - O consumidor fica no kit de cada linguagem ([0061](0061-kits-compartilhados-dos-servicos.md)). O serviço só escreve o handler.
+- Vão direto para a DLQ, sem as três tentativas, os erros que repetir não resolve: erro de domínio, evento que não decodifica e evento sem o envelope (`ce_id`, `ce_type`). As tentativas ficam para o que pode passar sozinho, como o banco fora do ar.
+- Na DLQ vai a mensagem original, com os headers originais e mais `doni_dlq_topic`, `doni_dlq_partition`, `doni_dlq_offset`, `doni_dlq_attempts` e `doni_dlq_error` (o `Code` do erro de domínio ou a mensagem do erro).
+- A tabela é `inbox (event_id uuid PRIMARY KEY, topic text, received_at timestamptz)`. O `event_id` é o header `ce_id`.

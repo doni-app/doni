@@ -39,5 +39,7 @@ Conteúdo:
 
 - Os pacotes são criados quando o primeiro serviço de cada linguagem começar.
 - Cada peça entra no kit junto com o primeiro serviço que a usa, com um teste. No TS, o consumidor Kafka (inbox, tentativas e DLQ, [0078](0078-consumo-de-eventos-com-inbox-e-dlq.md)) e o `UnitOfWork` ficam de fora até um serviço TS precisar: no M0 só o notification (Go) consome eventos, e o primeiro uso do `UnitOfWork` é no inventory (Go, M2).
+- No Go, a porta `UnitOfWork` chegou antes do inventory: o consumidor do Kafka já precisa pôr a inbox e o caso de uso numa transação só ([0078](0078-consumo-de-eventos-com-inbox-e-dlq.md)). As duas coisas usam o mesmo mecanismo, a transação levada no `context` (`postgres.Transactor`).
+- No Go, só `domainerr` e `id` podem entrar no `domain/` dos serviços; o `depguard` confere. Os pacotes do kit estão no [guia do Go](../linguagens/go.md#o-kit).
 - No TS, só a pasta `nest/` do kit importa o Nest. As outras (`result`, `ids`, `use-case`…) servem ao `domain/` e à `application/` sem trazer framework ([0046](0046-arquitetura-hexagonal-com-habitos-da-clean.md)).
 - Licença MIT, como os outros pacotes compartilhados ([0041](0041-licenca-agpl-e-mit.md)).
