@@ -17,6 +17,9 @@
 		},
 		{
 			"path": "./libs/service-kit-ts"
+		},
+		{
+			"path": "./apps/identity"
 		}
 	]
 }

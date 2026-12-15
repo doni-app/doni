@@ -36,5 +36,87 @@
 				"organizeImports": "on"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["apps/*/src/domain/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"@nestjs/*",
+											"fastify",
+											"drizzle-orm",
+											"drizzle-orm/*",
+											"pg",
+											"@connectrpc/*",
+											"@doni/contracts/*",
+											"@bufbuild/*",
+											"@platformatic/kafka",
+											"@doni/service-kit-ts/nest",
+											"@doni/service-kit-ts/connect",
+											"@doni/service-kit-ts/outbox",
+											"@doni/service-kit-ts/testing"
+										],
+										"message": "domain/ e application/ não importam framework, banco nem código gerado (ADR 0046). Use uma porta em application/ports."
+									},
+									{
+										"group": [
+											"**/application/**",
+											"**/entrypoints/**",
+											"**/infrastructure/**"
+										],
+										"message": "domain/ não depende das outras camadas (ADR 0046)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["apps/*/src/application/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"@nestjs/*",
+											"fastify",
+											"drizzle-orm",
+											"drizzle-orm/*",
+											"pg",
+											"@connectrpc/*",
+											"@doni/contracts/*",
+											"@bufbuild/*",
+											"@platformatic/kafka",
+											"@doni/service-kit-ts/nest",
+											"@doni/service-kit-ts/connect",
+											"@doni/service-kit-ts/outbox",
+											"@doni/service-kit-ts/testing"
+										],
+										"message": "domain/ e application/ não importam framework, banco nem código gerado (ADR 0046). Use uma porta em application/ports."
+									},
+									{
+										"group": ["**/entrypoints/**", "**/infrastructure/**"],
+										"message": "application/ só depende de domain/ (ADR 0046)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }
