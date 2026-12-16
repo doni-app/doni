@@ -1,0 +1,48 @@
+# syntax=docker/dockerfile:1
+# Imagem do donation (ADR 0082). O contexto é a raiz do repositório:
+#
+#   docker build -f apps/donation/Dockerfile --target prod -t doni/donation .
+#
+# Estágios: deps → dev (Tilt) e deps → build → prod (CI).
+
+# ---- deps: Go, buf e as dependências do donation ----
+FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS deps
+# O código gerado dos contratos fica fora do git (ADR 0071): gera aqui, na
+# versão do mise.toml. Na primeira consulta SQL, entra o sqlc, como no
+# apps/notification.
+COPY --from=bufbuild/buf:1.76.0@sha256:d81ef436d89faaffda2f5241ebccc9e4a5a9c3aed626a2dab1a54086b01487ed /usr/local/bin/buf /usr/local/bin/buf
+# Sem o go.work: cada go.mod tem os replace das libs, e a imagem não precisa
+# dos outros serviços que o go.work lista.
+ENV GOTOOLCHAIN=local GOWORK=off CGO_ENABLED=0
+WORKDIR /repo
+# Só os go.mod primeiro: a camada das dependências só muda quando eles mudam.
+COPY libs/contracts/go.mod libs/contracts/go.sum libs/contracts/
+COPY libs/service-kit-go/go.mod libs/service-kit-go/go.sum libs/service-kit-go/
+COPY apps/donation/go.mod apps/donation/go.sum apps/donation/
+RUN --mount=type=cache,id=go-mod,target=/go/pkg/mod \
+	cd apps/donation && go mod download
+COPY libs/contracts libs/contracts
+COPY libs/service-kit-go libs/service-kit-go
+COPY apps/donation apps/donation
+RUN --mount=type=cache,id=go-mod,target=/go/pkg/mod \
+	--mount=type=cache,id=buf,target=/root/.cache/buf \
+	cd libs/contracts && buf generate --template buf.gen.go.yaml
+
+# ---- dev: recompila a cada mudança (o Tilt sincroniza o código) ----
+FROM deps AS dev
+# Os módulos ficam na imagem (sem o cache do build): o air compila sem baixar nada.
+RUN cd apps/donation && go mod download \
+	&& go install github.com/air-verse/air@v1.67.5
+CMD ["air", "-c", "apps/donation/.air.toml"]
+
+# ---- build: o binário estático ----
+FROM deps AS build
+RUN --mount=type=cache,id=go-mod,target=/go/pkg/mod \
+	--mount=type=cache,id=go-build,target=/root/.cache/go-build \
+	cd apps/donation && go build -trimpath -ldflags="-s -w" -o /out/donation ./cmd/donation
+
+# ---- prod: só o binário, sem shell, usuário sem privilégios ----
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS prod
+COPY --from=build /out/donation /donation
+EXPOSE 8080
+ENTRYPOINT ["/donation"]
