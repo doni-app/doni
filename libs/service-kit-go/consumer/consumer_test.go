@@ -321,3 +321,9 @@ func TestConsumer_StopsDuringTheRetryWaitWhenShuttingDown(t *testing.T) {
 		t.Fatal("Run não parou durante a espera")
 	}
 }
+
+func TestIsPermanent(t *testing.T) {
+	assert.True(t, consumer.IsPermanent(consumer.Permanent(errors.New("bad payload"))))
+	assert.True(t, consumer.IsPermanent(fmt.Errorf("handle: %w", domainerr.Rule("X"))))
+	assert.False(t, consumer.IsPermanent(errors.New("connection refused")))
+}

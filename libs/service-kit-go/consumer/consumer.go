@@ -102,7 +102,9 @@ type permanentError struct{ err error }
 func (e *permanentError) Error() string { return e.err.Error() }
 func (e *permanentError) Unwrap() error { return e.err }
 
-func isPermanent(err error) bool {
+// IsPermanent diz se o erro vai direto para a DLQ, sem novas tentativas:
+// marcado com Permanent ou erro de domínio. Útil nos testes dos handlers.
+func IsPermanent(err error) bool {
 	var p *permanentError
 	if errors.As(err, &p) {
 		return true
@@ -252,7 +254,7 @@ func (c *Consumer) process(ctx context.Context, r *kgo.Record) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		if isPermanent(err) || attempt > len(c.opts.Backoff) {
+		if IsPermanent(err) || attempt > len(c.opts.Backoff) {
 			break
 		}
 		c.logger.WarnContext(ctx, "event handler failed, retrying",
