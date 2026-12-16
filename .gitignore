@@ -13,8 +13,9 @@ coverage/
 storybook-static/
 *.tsbuildinfo
 
-# Código gerado dos contratos (ADR 0071)
+# Código gerado dos contratos (ADR 0071) e das consultas do sqlc (ADR 0065)
 libs/contracts/gen/
+apps/*/internal/infrastructure/postgres/db/
 
 # Segredos e variáveis de ambiente (o exemplo vai para o git)
 .env

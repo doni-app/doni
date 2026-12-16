@@ -1,0 +1,23 @@
+# Gera o código Go das consultas (ADR 0022). Rode com `nx run notification:db:generate`.
+# A saída (internal/infrastructure/postgres/db/) fica fora do git, como o código dos contratos.
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/infrastructure/postgres/schema.sql
+    queries: internal/infrastructure/postgres/queries
+    gen:
+      go:
+        package: db
+        out: internal/infrastructure/postgres/db
+        sql_package: pgx/v5
+        overrides:
+          # uuid da biblioteca padrão (Go 1.27) e time.Time, no lugar dos tipos do pgx.
+          - db_type: uuid
+            go_type: uuid.UUID
+          - db_type: uuid
+            nullable: true
+            go_type:
+              type: uuid.UUID
+              pointer: true
+          - db_type: timestamptz
+            go_type: time.Time
