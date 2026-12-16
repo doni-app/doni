@@ -11,7 +11,7 @@ Todo serviço migra com o **Atlas Community** (ADR 0022), pelo mise (`mise insta
 ## 1. Mude o esquema, não o SQL
 
 - **TS:** edite `src/infrastructure/postgres/schema.ts` (Drizzle).
-- **Go:** edite `schema.sql` do serviço (sqlc), quando houver o primeiro serviço Go.
+- **Go:** edite `internal/infrastructure/postgres/schema.sql` (o desejado; o sqlc lê o mesmo arquivo). O `db:diff` junta a `inbox.sql` do kit antes de chamar o Atlas. Modelo: `apps/notification`.
 
 Convenções (ADR 0053): tabela no plural, `snake_case`, `created_at`/`updated_at` como `timestamptz`. Ids de agregado são `uuid`; **id de usuário é `text`** (ADR 0095). A `outbox` vem do kit: não mude ela no serviço.
 

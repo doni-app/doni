@@ -35,7 +35,7 @@ Se criou uma regra nova, acrescente um teste em `src/validation/index.test.ts` (
 ## 4. Ligue no serviço
 
 - **TS:** um método novo no handler (`entrypoints/connect/<serviço>.handler.ts`); o tipo `ServiceImpl` acusa o que falta. Siga a skill `add-use-case-ts`.
-- **Go:** um método novo no handler de `internal/entrypoint/`; o compilador acusa o que falta.
+- **Go:** um método novo no handler de `internal/entrypoint/rpc/`; o compilador acusa o que falta (a interface `…ServiceHandler` gerada). Siga a skill `add-use-case-go`.
 
 ## 5. Commit
 
