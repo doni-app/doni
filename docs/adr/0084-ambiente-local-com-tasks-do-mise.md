@@ -60,6 +60,6 @@ A web e o app rodam fora do cluster, no computador, como recursos locais do Tilt
   - As imagens vão para um registro local (`localhost:5001`, container `doni-registry`), fora do cluster: sobrevive ao `--reset`.
   - `mise run dev:stop` para o container do kind. O `tilt down` não apaga o que tem dados (anotação `tilt.dev/down-policy: keep`).
   - As flags `--seed`, `--web` e `--app` entram quando o seed, a web e o app existirem.
-  - O perfil `infra` sem Kafka, mais o identity, usou 4,3 GB de RAM.
+  - O perfil `base` hoje (toda a infra + o identity) usa 6,0 GB de RAM e sobe do zero em uns 4 minutos.
 
 - O consumo de RAM de cada perfil é medido quando o ambiente estiver montado. Com tudo ligado, uns 16 GB ([0027](0027-tilt-e-kind-no-ambiente-local.md)).

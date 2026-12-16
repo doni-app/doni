@@ -25,3 +25,7 @@ Escolhida: **Kafka em todo lugar**, porque é o mesmo programa no computador e n
 
 - Bom: um serviço novo pode reler eventos antigos e montar os seus dados.
 - Saiu do planejamento o Redpanda no ambiente local.
+
+## Mais informações
+
+- **Edição (2026-12-16):** no ambiente local, Strimzi 1.3.1 com um nó KRaft no Kafka 4.3.2, e criação automática de tópicos desligada: cada serviço declara os seus tópicos (`KafkaTopic`). Os testes usam o `apache/kafka-native` 4.4.0, que só entra no cluster com o Strimzi 1.4.0.

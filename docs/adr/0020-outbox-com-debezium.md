@@ -28,6 +28,8 @@ Escolhida: **Debezium no Kafka Connect do Strimzi, com o Outbox Event Router**. 
 
 ## Mais informações
 
+- **Edição (2026-12-16):** a imagem do Kafka Connect (`infra/kafka/connect/Dockerfile`) é a do Strimzi com o plugin do Debezium para Postgres, conferido pelo SHA-256. Os conectores são `KafkaConnector` em YAML, um por database, e entram com o serviço que publica. No Postgres, o usuário `debezium` tem permissão de replicação.
+
 - Desde o primeiro dia: alerta para o atraso de cada slot (métricas do CloudNativePG) e um teto com `max_slot_wal_keep_size`. Passado o teto, o slot é descartado e o conector precisa refazer a leitura completa.
 - O CloudNativePG suporta replicação lógica, então funciona.
 - A tabela outbox fica num pacote compartilhado ([0022](0022-sql-primeiro-e-migracoes-com-atlas.md)).
