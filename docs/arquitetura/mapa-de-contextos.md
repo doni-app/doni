@@ -110,7 +110,7 @@ Quem escuta um evento de outro contexto traduz para a sua própria língua (cama
 | `doni.communication.v1` | communication | notification                                                                                          |
 | `doni.reputation.v1`    | reputation    | notification                                                                                          |
 
-O serviço de **busca** escuta os tópicos de organization, inventory e campaign para manter o índice do Meilisearch ([ADR 0024](../adr/0024-meilisearch-para-busca.md)).
+O serviço de **busca** (`search`, em Go) escuta os tópicos de organization, inventory e campaign para manter o índice do Meilisearch ([ADR 0024](../adr/0024-meilisearch-para-busca.md)).
 
 Nenhum evento leva dados pessoais de pessoa física, só ids ([ADR 0049](../adr/0049-eventos-de-dominio-e-de-integracao.md)).
 

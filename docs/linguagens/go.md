@@ -1,6 +1,6 @@
 # Go
 
-Serviços: beneficiary, inventory, donation, payment, notification e reputation. Kit: `libs/service-kit-go` ([0061](../adr/0061-kits-compartilhados-dos-servicos.md)).
+Serviços: beneficiary, inventory, donation, payment, notification, reputation e search. Kit: `libs/service-kit-go` ([0061](../adr/0061-kits-compartilhados-dos-servicos.md)).
 
 Este guia lista as bibliotecas e ferramentas dos serviços em Go. As decisões de arquitetura, que valem para todas as linguagens, estão nos [ADRs](../adr/README.md).
 

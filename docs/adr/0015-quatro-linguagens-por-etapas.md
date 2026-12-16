@@ -28,11 +28,13 @@ Escolhida: **as 4, por etapas**: TypeScript (NestJS) e Go desde a fundação; Ru
 
 ## Mais informações
 
-| Linguagem           | Serviços                                                            |
-| ------------------- | ------------------------------------------------------------------- |
-| TypeScript (NestJS) | identity, organization, campaign, volunteer                         |
-| Go                  | beneficiary, inventory, donation, payment, notification, reputation |
-| Rust (Axum)         | logistics                                                           |
-| Elixir (Phoenix)    | communication                                                       |
+| Linguagem           | Serviços                                                                    |
+| ------------------- | --------------------------------------------------------------------------- |
+| TypeScript (NestJS) | identity, organization, campaign, volunteer                                 |
+| Go                  | beneficiary, inventory, donation, payment, notification, reputation, search |
+| Rust (Axum)         | logistics                                                                   |
+| Elixir (Phoenix)    | communication                                                               |
 
 As bibliotecas de cada linguagem estão nos [guias das linguagens](../linguagens/).
+
+- **Edição (2026-12-16):** o serviço de busca ([0024](0024-meilisearch-para-busca.md)) não tinha linguagem. Ficou em **Go**, com o nome `search`: é o serviço que mais consome eventos, e o kit Go já tem o consumidor com inbox, tentativas e DLQ ([0078](0078-consumo-de-eventos-com-inbox-e-dlq.md)). A Meilisearch mantém um SDK oficial em Go.
