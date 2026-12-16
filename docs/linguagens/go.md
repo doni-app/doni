@@ -23,6 +23,7 @@ A coluna "Versão" é a da decisão. Depois que o código existe, vale o que est
 | JWT                 | `lestrrat-go/jwx`                                                 | v3.5.1                      | `go-jose`                                  |
 | UUIDv7              | pacote `uuid` da biblioteca padrão (Go 1.27)                      | —                           | `google/uuid`                              |
 | Rastreio e métricas | OpenTelemetry + `autoexport` + `otelconnect`, `otelpgx` e `kotel` | v1.48.0 / v0.73.0 / v0.12.1 | `otelhttp` no servidor                     |
+| Recarga no dev      | air, só no estágio `dev` do Dockerfile                            | v1.67.5                     | Tilt reconstruindo a imagem                |
 
 ## O kit
 
@@ -42,10 +43,70 @@ postgres   pool com otelpgx e a transação no context (0055)
 outbox     schema.sql e outbox.Row(evento) (0020)
 consumer   franz-go com inbox, três tentativas e DLQ (0078)
 server     net/http com ConnectRPC, interceptors e desligamento limpo
-kittest    Postgres e Kafka de verdade nos testes (0036) e tokens de teste
+page       paginação por cursor: tamanho e token (0096)
+kittest    Postgres, Kafka, migrações, eventos e tokens de verdade nos testes (0036)
 ```
 
 Só `domainerr` e `id` podem entrar no `domain/` dos serviços: não dependem de nada fora da biblioteca padrão. O `depguard` confere.
+
+## O modelo: notification
+
+O `apps/notification` é o serviço Go para copiar ([0076](../adr/0076-esqueletos-dos-servicos-antes-das-issues.md)). Ele consome o `UserRegistered`, cria uma notificação de boas-vindas pendente e lista as notificações de quem está logado.
+
+```
+apps/notification/
+├── cmd/notification/main.go       lê a config, liga o OTel e chama app.Run
+├── internal/
+│   ├── domain/notification/        Notification (agregado): NewWelcome, Rehydrate, MarkSent, MarkFailed
+│   ├── application/
+│   │   ├── port/                   NotificationRepository, NotificationReader, Clock
+│   │   ├── command/                create_welcome.go (+ _test.go ao lado)
+│   │   ├── query/                  list_my_notifications.go
+│   │   └── fake/                   portas em memória para os testes
+│   ├── entrypoint/
+│   │   ├── kafka/                  UserRegistered → CreateWelcome
+│   │   └── rpc/                    NotificationService (ConnectRPC)
+│   ├── infrastructure/
+│   │   ├── postgres/               schema.sql, queries/, repositório e leitor; db/ é do sqlc
+│   │   └── clock/
+│   └── app/                        monta tudo; Run(ctx, cfg, overrides) (+ teste do serviço inteiro)
+├── migrations/                     Atlas (versionadas)
+├── sqlc.yaml, atlas.hcl, .air.toml
+└── Dockerfile
+```
+
+```
+Kafka doni.identity.v1 ──▶ consumer (kit: inbox, tentativas, DLQ) ──▶ entrypoint/kafka ──▶ CreateWelcome ──┐
+app/web ──▶ server (kit: auth, protovalidate, erros) ──▶ entrypoint/rpc ──▶ ListMyNotifications ──────────┤
+                                                                                     infrastructure/postgres
+```
+
+- **Agregado** ([0045](../adr/0045-ddd-tatico-onde-ha-regra.md), [0054](../adr/0054-factories-no-agregado.md)): campos privados, `NewWelcome` (cria, gera o id) e `Rehydrate` (do banco, sem regras). A regra é a troca de estado: só uma notificação `pending` vira `sent` ou `failed` (`ErrNotPending`). O `IsNew()` diz ao repositório se é insert ou update.
+- **Pacote por agregado:** `notification.ID`, `notification.NewWelcome`, `notification.ErrNotPending`. O id é `id.ID[tag]` com a etiqueta privada; de fora, `notification.ParseID`.
+- **Camadas:** o `depguard` barra, em `internal/domain/`, tudo fora da biblioteca padrão, do `domainerr`, do `id` e do próprio domínio; em `internal/application/`, pgx, connect, franz-go e os contratos gerados ([0046](../adr/0046-arquitetura-hexagonal-com-habitos-da-clean.md)). Os testes do domínio podem usar testify.
+- **Entradas finas:** `entrypoint/kafka` e `entrypoint/rpc` só traduzem (evento ou pedido → Input; Output → resposta). O pacote do RPC se chama `rpc`, e não `connect`, para não brigar com o pacote do connect-go.
+- **Idempotência:** a inbox ignora o mesmo evento. A boas-vindas repetida (o seed rodando de novo, com outro `ce_id`) é `ON CONFLICT DO NOTHING` num índice único: sem linha inserida, o repositório devolve `ErrWelcomeAlreadyExists`, e o `CreateWelcome` não faz nada. Um erro de chave única abortaria a transação da inbox.
+- **Montagem:** `app.Run` cria pool, casos de uso (com `usecase.Instrumented`), consumidor e servidor, e roda os dois até o `ctx` acabar. Se um parar com erro, o outro para também, e o pod reinicia. Os testes chamam o mesmo `Run`, com `Overrides` (porta, tópico, tokens de teste).
+
+## Paginação
+
+Cursor opaco, `page_size` (0 = 20, no máximo 50) e `page_token` ([0096](../adr/0096-paginacao-por-cursor.md)), com o pacote `page` do kit:
+
+```go
+// entrypoint/rpc: token ↔ cursor tipado
+var after cursor // struct{ LastID notification.ID }
+hasAfter, err := page.DecodeToken(req.GetPageToken(), &after) // erro → invalid_argument PAGE_TOKEN_INVALID
+in := query.ListMyNotificationsInput{UserID: user.ID, Size: page.Size(req.GetPageSize())}
+
+// query: busca Size+1 e corta
+rows, err := q.Notifications.ListByUser(ctx, in.UserID, in.After, in.Size+1)
+items, more := page.Trim(rows, in.Size)
+```
+
+```sql
+-- O índice (user_id, id DESC) atende: UUIDv7 em ordem decrescente = mais nova primeiro.
+WHERE user_id = $1 AND ($2::uuid IS NULL OR id < $2) ORDER BY id DESC LIMIT $3
+```
 
 ## Servidor HTTP
 
@@ -81,7 +142,26 @@ Só o `otelconnect` cria spans no servidor. Com o `otelhttp` junto, cada RPC ter
 
 - O sqlc e o golangci-lint entram pelo mise, como binários. Instalado com `go tool`, o sqlc compila código C (o parser do Postgres).
 
-**A transação viaja no `context`.** O repositório não recebe transação: pega a conexão com `postgres.Conn(ctx, pool)`, que devolve a transação do `ctx` se houver, ou o pool. O `Save` abre a própria com `Transactor.Do`, que entra numa de fora se ela existir. Assim o consumidor do Kafka põe a inbox e o caso de uso na mesma transação ([0078](../adr/0078-consumo-de-eventos-com-inbox-e-dlq.md)), e a porta `usecase.UnitOfWork` ([0055](../adr/0055-repositorio-e-transacao-por-agregado.md)) é o mesmo `Transactor`.
+**SQL primeiro, migrações com o Atlas** ([0022](../adr/0022-sql-primeiro-e-migracoes-com-atlas.md)). O `schema.sql` do serviço diz como o banco deve ficar; o Atlas escreve a migração e o sqlc gera o Go das consultas:
+
+```
+schema.sql + inbox.sql do kit ──db:schema──▶ tmp/schema.sql ──db:diff──▶ migrations/*.sql + atlas.sum (versionados)
+schema.sql + queries/*.sql ──db:generate (sqlc)──▶ internal/infrastructure/postgres/db/ (fora do git)
+```
+
+| Comando                                    | O que faz                                                       |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| `nx run notification:db:generate`          | gera o código do sqlc (o `test`, o `lint` e o `build` já rodam) |
+| `nx run notification:db:diff --name=add_x` | escreve a migração do que mudou no `schema.sql`                 |
+| `nx run notification:db:lint`              | avisa de mudança destrutiva na última migração                  |
+| `nx run notification:db:validate`          | confere o `atlas.sum`                                           |
+
+- O `db:schema` junta o `schema.sql` com a `inbox.sql` do kit, porque o Atlas Community só lê um arquivo.
+- O código do sqlc fica fora do git, como o dos contratos ([0065](../adr/0065-arquivos-gerados-fora-do-git.md)). Depois de clonar, o primeiro `nx test` ou `nx lint` gera. No editor, rode `nx run <serviço>:db:generate` uma vez.
+- No `sqlc.yaml`, `uuid` vira o `uuid.UUID` da biblioteca padrão e `timestamptz` vira `time.Time`.
+- `kind` e `status` são `text` com `CHECK`, e não enum do Postgres: um valor novo é só mudar o `CHECK`.
+
+**A transação viaja no `context`.** O repositório não recebe transação: pega a conexão com `postgres.Conn(ctx, pool)`, que devolve a transação do `ctx` se houver, ou o pool. Um `Save` que grava mais de uma linha abre a própria com `Transactor.Do`, que entra numa de fora se ela existir. Assim o consumidor do Kafka põe a inbox e o caso de uso na mesma transação ([0078](../adr/0078-consumo-de-eventos-com-inbox-e-dlq.md)), e a porta `usecase.UnitOfWork` ([0055](../adr/0055-repositorio-e-transacao-por-agregado.md)) é o mesmo `Transactor`.
 
 ```
 consumidor: BEGIN ─▶ ctx com tx ─▶ INSERT inbox ─▶ caso de uso ─▶ repo.Save(ctx)
@@ -89,6 +169,21 @@ consumidor: BEGIN ─▶ ctx com tx ─▶ INSERT inbox ─▶ caso de uso ─�
                              Transactor.Do vê a tx no ctx ◀─────────┘  (e não abre outra)
 consumidor: COMMIT
 ```
+
+## Build e imagem
+
+Um Dockerfile por serviço, com os estágios `dev` e `prod` ([0082](../adr/0082-um-dockerfile-com-estagios-dev-e-prod.md)). O contexto é a raiz do repositório, porque o serviço usa o kit e os contratos:
+
+```
+deps   golang:1.27.5 + buf e sqlc copiados das imagens oficiais; go mod download; gera o Go dos contratos e do sqlc
+ ├─ dev    + air: recompila e reinicia a cada .go ou .sql salvo (o Tilt sincroniza os arquivos)
+ └─ build  go build -trimpath, CGO_ENABLED=0
+      └─ prod   distroless/static:nonroot, só o binário (~60 MB)
+```
+
+- **`GOWORK=off`** dentro da imagem: o `go.work` lista todos os serviços, e a imagem só tem um. Os `replace` do `go.mod` acham o kit e os contratos.
+- **Só o Go dos contratos:** o `buf.gen.go.yaml` gera o Go sem precisar do Node; o `buf.gen.ts.yaml` fica para o lado TypeScript.
+- Fora do Docker, `nx run notification:build` gera o binário estático em `apps/notification/dist/` e `nx run notification:serve` roda com `go run`.
 
 ## Lint e formatação
 
@@ -111,6 +206,8 @@ Os mais polêmicos (`wrapcheck`, `varnamelen`) ficam de fora.
 
 - `kittest.Postgres(t, schemas...)`: `postgres:18.7-alpine`, um container por binário de teste e um database novo por chamada.
 - `kittest.Kafka(t)`: `apache/kafka-native:4.4.0`, o mesmo Kafka do Strimzi 1.4, sobe em ~1 s. O módulo Kafka do testcontainers-go só aceita imagens da Confluent, por isso o container é montado no `kittest`.
+- `kittest.Migrations(t, "../../migrations")`: os `.sql` das migrações, para o `kittest.Postgres` montar o mesmo banco do cluster, sem o binário do Atlas.
+- `kittest.CloudEvent(t, tópico, chave, id, evento)` e `kittest.Produce(t, broker, registros...)`: publicam como a outbox publica, com o envelope nos headers.
 - `kittest.NewIssuer(t)`: faz o papel do Zitadel. `issuer.AuthOptions()` vai no `server.Options.Auth`, `issuer.Token(t, sub)` assina um token e `kittest.WithToken(ctx, token)` põe o header no próximo RPC.
 
 **Os handlers são testados sem rede.** O `srv.Client()` do kit liga um cliente direto ao servidor (`connectinprocess`), passando pelos mesmos interceptors: auth, protovalidate e a tradução de erros. Sem porta, sem `httptest`. O que só existe no HTTP (o header de verdade, `/livez` e `/readyz`, gRPC sobre HTTP/2, o limite de tamanho) o kit já testa por HTTP.
@@ -136,6 +233,25 @@ Os serviços só consomem: publicar é pela outbox ([0020](../adr/0020-outbox-co
 - Erro de domínio e evento que não decodifica (ou sem `ce_id`) vão direto para a DLQ: repetir não muda o resultado.
 - O consumidor processa um evento por vez, de todas as partições. Basta para o volume do Doni; se um serviço precisar de mais, o kit passa a processar por partição.
 - Um grupo novo começa do início do tópico, para não perder o que foi publicado antes do primeiro deploy.
+
+O handler fica em `internal/entrypoint/kafka`, um mapa `ce_type → handler` (o `ce_type` é o nome completo da mensagem no `.proto`, [0053](../adr/0053-convencoes-de-nomes.md)). Ele decodifica, traduz para o Input e chama o caso de uso. Um tipo sem handler é ignorado.
+
+```go
+func userRegistered(createWelcome usecase.UseCase[command.CreateWelcomeInput, command.CreateWelcomeOutput]) consumer.Handler {
+    return func(ctx context.Context, m consumer.Message) error {
+        var e identityv1.UserRegistered
+        if err := consumer.Decode(m, &e); err != nil {
+            return err // não decodifica: o kit já manda para a DLQ
+        }
+        userID, err := id.ParseUserID(e.GetUserId())
+        if err != nil {
+            return consumer.Permanent(err) // repetir não conserta: DLQ
+        }
+        _, err = createWelcome.Execute(ctx, command.CreateWelcomeInput{UserID: userID}) // ctx traz a tx da inbox
+        return err
+    }
+}
+```
 
 ## Logs
 
