@@ -1,0 +1,41 @@
+# O DNS do cluster, igual ao padrão do kind, com uma linha a mais (rewrite).
+#
+# No navegador, auth.doni.localhost é o próprio computador, que repassa a
+# porta 80 para o Envoy. Dentro de um pod, "localhost" seria o próprio pod.
+# O rewrite faz *.doni.localhost apontar para o Envoy também dentro do
+# cluster, então o serviço busca as chaves do Zitadel no mesmo endereço que
+# aparece no token (o emissor, ADR 0083).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns
+  namespace: kube-system
+  annotations:
+    # O `tilt down` não pode apagar o DNS do cluster.
+    tilt.dev/down-policy: keep
+data:
+  Corefile: |
+    .:53 {
+        errors
+        health {
+           lameduck 5s
+        }
+        ready
+        rewrite stop name regex (.+)\.doni\.localhost\.$ doni-gateway.envoy-gateway-system.svc.cluster.local. answer auto
+        kubernetes cluster.local in-addr.arpa ip6.arpa {
+           pods insecure
+           fallthrough in-addr.arpa ip6.arpa
+           ttl 30
+        }
+        prometheus :9153
+        forward . /etc/resolv.conf {
+           max_concurrent 1000
+        }
+        cache 30 {
+           disable success cluster.local
+           disable denial cluster.local
+        }
+        loop
+        reload
+        loadbalance
+    }

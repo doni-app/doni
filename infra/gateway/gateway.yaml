@@ -1,0 +1,51 @@
+# A borda do ambiente local (ADR 0084): um Gateway do Envoy na porta 80.
+# Cada peça (Zitadel, Grafana, serviços) traz a sua HTTPRoute.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: doni
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        # Nome fixo: o DNS do cluster aponta *.doni.localhost para ele.
+        name: doni-gateway
+        # O kind expõe a porta 30080 do nó na porta 80 do computador.
+        type: NodePort
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              ports:
+                - port: 80
+                  nodePort: 30080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: doni
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: doni
+    namespace: envoy-gateway-system
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: doni
+  namespace: envoy-gateway-system
+spec:
+  gatewayClassName: doni
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      hostname: "*.doni.localhost"
+      allowedRoutes:
+        namespaces:
+          from: All

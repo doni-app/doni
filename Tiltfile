@@ -53,3 +53,6 @@ k8s_resource(
 
 load('./infra/postgres/Tiltfile', 'postgres')
 postgres()
+
+load('./infra/gateway/Tiltfile', 'gateway')
+gateway()

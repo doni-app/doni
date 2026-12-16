@@ -1,0 +1,26 @@
+# Envoy Gateway (ADR 0084): a porta de entrada em http://*.doni.localhost.
+
+load('ext://helm_resource', 'helm_resource')
+
+ENVOY_GATEWAY_CHART = 'v1.10.1'
+
+
+def gateway():
+    helm_resource(
+        'envoy-gateway',
+        'oci://docker.io/envoyproxy/gateway-helm',
+        namespace='envoy-gateway-system',
+        flags=['--version=' + ENVOY_GATEWAY_CHART, '--create-namespace'],
+        labels=['gateway'],
+    )
+    k8s_yaml('infra/gateway/gateway.yaml')
+    k8s_resource(
+        new_name='gateway',
+        objects=['doni:envoyproxy', 'doni:gatewayclass', 'doni:gateway'],
+        extra_pod_selectors=[{'gateway.envoyproxy.io/owning-gateway-name': 'doni'}],
+        pod_readiness='wait',
+        resource_deps=['envoy-gateway'],
+        labels=['gateway'],
+    )
+    k8s_yaml('infra/gateway/coredns.yaml')
+    k8s_resource(new_name='dns', objects=['coredns:configmap:kube-system'], labels=['gateway'])
