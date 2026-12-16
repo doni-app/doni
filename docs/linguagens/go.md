@@ -12,7 +12,7 @@ A coluna "Versão" é a da decisão. Depois que o código existe, vale o que est
 
 | Para quê            | Escolha                                                           | Versão                      | Descartadas                                |
 | ------------------- | ----------------------------------------------------------------- | --------------------------- | ------------------------------------------ |
-| Servidor HTTP       | `net/http` + connect-go                                           | connect v1.21.1             | chi, echo                                  |
+| Servidor HTTP       | `net/http` + connect-go v2                                        | connect v2.2.0              | chi, echo; connect-go v1                   |
 | Banco               | `pgx/v5` + `otelpgx` + sqlc                                       | v5.13.0 / v0.14.0 / v1.31.1 | `database/sql`                             |
 | Lint e formato      | golangci-lint (lista escolhida) + gofumpt                         | v2.16.0 / v0.12.0           | só o padrão, tudo ligado                   |
 | Testes              | `testing` + testify (`require`, `assert`) + fakes à mão           | v1.12.1                     | só biblioteca padrão com `go-cmp`          |
@@ -42,7 +42,7 @@ postgres   pool com otelpgx e a transação no context (0055)
 outbox     schema.sql e outbox.Row(evento) (0020)
 consumer   franz-go com inbox, três tentativas e DLQ (0078)
 server     net/http com ConnectRPC, interceptors e desligamento limpo
-kittest    Postgres e Kafka de verdade nos testes (0036)
+kittest    Postgres e Kafka de verdade nos testes (0036) e tokens de teste
 ```
 
 Só `domainerr` e `id` podem entrar no `domain/` dos serviços: não dependem de nada fora da biblioteca padrão. O `depguard` confere.
@@ -51,16 +51,27 @@ Só `domainerr` e `id` podem entrar no `domain/` dos serviços: não dependem de
 
 **Só `net/http`.** Desde o Go 1.22 o `ServeMux` entende método e caminho, e desde o 1.24 o `http.Protocols` liga HTTP/2 sem TLS, que o gRPC exige. O mesmo servidor atende Connect, gRPC e gRPC-Web.
 
+**connect-go v2** (`connectrpc.com/connect/v2`). O protocolo na rede é o mesmo do v1, então o TS (connect-es), o Envoy e os apps não mudam nada. No v2, o código gerado recebe e devolve a mensagem direto, os handlers ficam num `connect.Server`, e o HTTP é uma camada à parte (`connecthttp`):
+
 ```go
-mux := http.NewServeMux()
-mux.Handle(identityv1connect.NewIdentityServiceHandler(h, connect.WithInterceptors(validate.NewInterceptor())))
-mux.HandleFunc("GET /livez", health.Live)
-srv := &http.Server{Addr: ":8080", Handler: mux, Protocols: protocols} // HTTP/1.1 + HTTP/2 sem TLS
+// O handler: sem connect.Request nem connect.Response.
+func (h *Handler) GetMe(ctx context.Context, req *identityv1.GetMeRequest) (*identityv1.GetMeResponse, error)
+
+// O que o server.New do kit faz por dentro:
+rpc := connect.NewServer(otelconnect, rpcerr, auth, validate) // interceptors, na ordem
+identityv1connect.RegisterIdentityServiceHandler(rpc, h)      // o Register do serviço
+connecthttp.Mount(mux, rpc)                                   // ao lado de /livez e /readyz
 ```
 
-Também: `connectrpc.com/validate` v0.9.0 e `connectrpc.com/otelconnect` v0.12.1. O `server.New` do kit monta tudo isso; o serviço só registra os handlers.
+Também: `connectrpc.com/validate` v0.9.0 e `connectrpc.com/otelconnect` v0.12.1, que aceitam v1 e v2 (por isso o v1 ainda aparece como dependência indireta no `go.mod`). O `server.New` do kit monta tudo isso; o serviço só registra os handlers em `Options.Register`.
 
-Cada RPC passa pelos interceptors nesta ordem: `otelconnect` (o span) → `rpcerr` (erro → código) → `auth` (JWT) → protovalidate. O handler só devolve o erro do caso de uso: o `rpcerr` traduz o erro de domínio e troca qualquer outro por `internal`, sem detalhes.
+Cada RPC passa pelos interceptors nesta ordem: `otelconnect` (o span) → `rpcerr` (erro → código) → `auth` (JWT) → protovalidate. O handler só devolve o erro do caso de uso: o `rpcerr` traduz o erro de domínio e troca qualquer outro por `internal`, sem detalhes. Um erro que veio de outro serviço também vira `internal`: o handler deve traduzir o que espera receber.
+
+O que o v2 dá de graça, e o kit usa:
+
+- **O auth roda antes de o corpo ser lido.** Um pedido sem token é recusado sem o servidor decodificar a mensagem.
+- **Até 4 MiB por mensagem**; acima disso, `resource_exhausted`. O `Options.ReadMaxBytes` muda o limite de um serviço. Arquivos e imagens não passam por RPC.
+- **Só um `connect.Error` criado por nós leva mensagem ao cliente.** Para guardar o erro original no servidor (para `errors.Is` e o log), use `connect.NewError(código, "mensagem").WithCause(err)`.
 
 Só o `otelconnect` cria spans no servidor. Com o `otelhttp` junto, cada RPC teria dois, e o `/livez` geraria rastro a cada sonda do Kubernetes.
 
@@ -100,6 +111,15 @@ Os mais polêmicos (`wrapcheck`, `varnamelen`) ficam de fora.
 
 - `kittest.Postgres(t, schemas...)`: `postgres:18.7-alpine`, um container por binário de teste e um database novo por chamada.
 - `kittest.Kafka(t)`: `apache/kafka-native:4.4.0`, o mesmo Kafka do Strimzi 1.4, sobe em ~1 s. O módulo Kafka do testcontainers-go só aceita imagens da Confluent, por isso o container é montado no `kittest`.
+- `kittest.NewIssuer(t)`: faz o papel do Zitadel. `issuer.AuthOptions()` vai no `server.Options.Auth`, `issuer.Token(t, sub)` assina um token e `kittest.WithToken(ctx, token)` põe o header no próximo RPC.
+
+**Os handlers são testados sem rede.** O `srv.Client()` do kit liga um cliente direto ao servidor (`connectinprocess`), passando pelos mesmos interceptors: auth, protovalidate e a tradução de erros. Sem porta, sem `httptest`. O que só existe no HTTP (o header de verdade, `/livez` e `/readyz`, gRPC sobre HTTP/2, o limite de tamanho) o kit já testa por HTTP.
+
+```go
+client := identityv1connect.NewIdentityServiceClient(srv.Client())
+ctx := kittest.WithToken(t.Context(), issuer.Token(t, "345377791925026818"))
+res, err := client.GetMe(ctx, &identityv1.GetMeRequest{})
+```
 
 ```go
 func TestAcceptDonation_RejectsWhenNotPending(t *testing.T) {
