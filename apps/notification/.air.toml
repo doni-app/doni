@@ -1,0 +1,18 @@
+# Recompila e reinicia o notification quando o código muda: o estágio dev do
+# Dockerfile (ADR 0082). Roda na raiz do repositório, para ver o kit e os
+# contratos gerados também:  air -c apps/notification/.air.toml
+root = "."
+tmp_dir = "apps/notification/tmp"
+
+[build]
+  # Uma consulta SQL nova muda o código gerado pelo sqlc antes de compilar.
+  pre_cmd = ["sqlc generate -f apps/notification/sqlc.yaml"]
+  # De dentro do serviço: a imagem não tem o go.work (GOWORK=off, como no build).
+  cmd = "cd apps/notification && go build -o tmp/notification ./cmd/notification"
+  entrypoint = ["apps/notification/tmp/notification"]
+  include_dir = ["apps/notification", "libs/service-kit-go", "libs/contracts/gen/go"]
+  include_ext = ["go", "sql"]
+  exclude_dir = ["apps/notification/tmp", "apps/notification/internal/infrastructure/postgres/db"]
+  exclude_regex = ["_test\\.go$"]
+  # O Tilt sincroniza vários arquivos de uma vez; espera eles chegarem.
+  delay = 500
