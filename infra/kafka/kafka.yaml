@@ -1,0 +1,76 @@
+# Kafka local (ADR 0016): um nó KRaft que é controller e broker ao mesmo tempo.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaNodePool
+metadata:
+  name: dual-role
+  namespace: kafka
+  labels:
+    strimzi.io/cluster: doni
+  annotations:
+    tilt.dev/down-policy: keep # os eventos ficam (ADR 0085)
+spec:
+  replicas: 1
+  roles: [controller, broker]
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: persistent-claim
+        size: 5Gi
+        kraftMetadata: shared
+        deleteClaim: false
+---
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata:
+  name: doni
+  namespace: kafka
+  annotations:
+    tilt.dev/down-policy: keep
+spec:
+  kafka:
+    # Strimzi 1.3.1 vai até o 4.3.2. Os testes usam o kafka-native 4.4.0.
+    version: 4.3.2
+    metadataVersion: 4.3-IV0
+    listeners:
+      # Os serviços e o Connect usam doni-kafka-bootstrap.kafka.svc:9092.
+      - name: plain
+        port: 9092
+        type: internal
+        tls: false
+    config:
+      # Como na nuvem: tópico só existe se estiver declarado (KafkaTopic).
+      auto.create.topics.enable: false
+      # Um nó só: uma cópia de cada partição.
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+  entityOperator:
+    # Cria os tópicos dos KafkaTopic (cada serviço declara os seus).
+    topicOperator: {}
+---
+# O Debezium lê a outbox de cada database e publica no Kafka (ADR 0020).
+# Os conectores (um por database) entram com os serviços que publicam.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnect
+metadata:
+  name: debezium
+  namespace: kafka
+  annotations:
+    # Os conectores são declarados em YAML (KafkaConnector), não pela API REST.
+    strimzi.io/use-connector-resources: "true"
+spec:
+  version: 4.3.2
+  replicas: 1
+  image: doni-kafka-connect
+  bootstrapServers: doni-kafka-bootstrap:9092
+  groupId: debezium
+  configStorageTopic: debezium-configs
+  offsetStorageTopic: debezium-offsets
+  statusStorageTopic: debezium-status
+  config:
+    config.storage.replication.factor: 1
+    offset.storage.replication.factor: 1
+    status.storage.replication.factor: 1
