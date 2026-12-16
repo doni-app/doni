@@ -1,0 +1,3 @@
+-- Tabelas do inventory: o estado desejado do banco (ADR 0022). Mudou aqui, rode
+-- `nx run inventory:db:diff --name=<o_que_mudou>` (skill add-migration).
+-- A tabela outbox vem do kit: o db:schema junta as duas antes do Atlas.
