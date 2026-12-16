@@ -1,0 +1,4 @@
+# O identity no chart dos serviços (infra/charts/service).
+name: identity
+routes:
+  - doni.identity.v1.IdentityService

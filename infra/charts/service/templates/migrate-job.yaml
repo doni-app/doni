@@ -1,0 +1,34 @@
+{{- if .Values.database }}
+# Aplica as migrações (ADR 0022) antes do serviço subir. A imagem é o estágio
+# migrate do Dockerfile do serviço: o Atlas Community com a pasta migrations/.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Values.name }}-migrate
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+  annotations:
+    # Na nuvem, o Argo CD roda o Job antes de atualizar o serviço.
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 6
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ .Values.name }}-migrate
+        app.kubernetes.io/part-of: doni
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: migrate
+          image: {{ required "migrateImage é obrigatório quando database: true" .Values.migrateImage }}
+          # O Kubernetes troca $(DATABASE_URL) pelo valor da variável.
+          args: [migrate, apply, --dir, "file:///migrations", --url, "$(DATABASE_URL)"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pg-{{ .Values.name }}
+                  key: DATABASE_URL
+{{- end }}

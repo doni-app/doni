@@ -1,0 +1,16 @@
+# Deixa as SecurityPolicies dos serviços (namespace doni) apontarem para o
+# Service do Zitadel, onde o Envoy busca as chaves dos tokens (JWKS).
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: jwks-from-doni
+  namespace: zitadel
+spec:
+  from:
+    - group: gateway.envoyproxy.io
+      kind: SecurityPolicy
+      namespace: doni
+  to:
+    - group: ""
+      kind: Service
+      name: zitadel

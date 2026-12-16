@@ -77,6 +77,17 @@ resource "kubernetes_config_map_v1" "zitadel_apps" {
   }
 }
 
+# O token do seed (ADR 0086), lido pelo `mise run seed`.
+resource "kubernetes_secret_v1" "seed" {
+  metadata {
+    name      = "zitadel-seed"
+    namespace = "doni"
+  }
+  data = {
+    ZITADEL_SEED_TOKEN = module.zitadel.seed_token
+  }
+}
+
 output "project_id" {
   value = module.zitadel.project_id
 }

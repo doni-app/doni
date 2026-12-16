@@ -3,7 +3,8 @@
 #
 #   docker build -f apps/volunteer/Dockerfile --target prod -t doni/volunteer .
 #
-# Estágios: deps → dev (Tilt) e deps → build → prod (CI).
+# Estágios: deps → dev (Tilt), deps → build → prod (CI) e migrate (o Job das
+# migrações, ADR 0022).
 
 # ---- deps: Node, pnpm e as dependências do volunteer e das libs dele ----
 FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS deps
@@ -40,6 +41,10 @@ CMD ["sh", "-c", "pnpm exec tsc --build apps/volunteer/tsconfig.lib.json --watch
 FROM deps AS build
 RUN pnpm exec tsc --build apps/volunteer/tsconfig.lib.json
 RUN pnpm --filter @doni/volunteer deploy --prod /out
+
+# ---- migrate: as migrações, aplicadas por um Job antes do serviço (ADR 0022) ----
+FROM arigaio/atlas:1.4.4-community@sha256:38526859039f286199373562f14183b8b017c0319b6fad1ae5476aff349cff0d AS migrate
+COPY apps/volunteer/migrations /migrations
 
 # ---- prod: distroless, sem shell e sem root ----
 FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9 AS prod

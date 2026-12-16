@@ -1,0 +1,5 @@
+apiVersion: v2
+name: service
+description: Um serviço do Doni no Kubernetes (Deployment, Service, rota no Envoy e Job de migração).
+type: application
+version: 0.1.0

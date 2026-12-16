@@ -62,3 +62,11 @@ observability()
 
 load('./infra/zitadel/Tiltfile', 'zitadel')
 zitadel()
+
+# Serviços do perfil (ou do --only). Cada um precisa de apps/<s>/deploy/values.yaml.
+load('./infra/services/Tiltfile', 'service', 'has_deploy')
+for s in services:
+    if has_deploy(s):
+        service(s)
+    else:
+        warn('%s ainda não tem apps/%s/deploy/values.yaml; ficou de fora.' % (s, s))

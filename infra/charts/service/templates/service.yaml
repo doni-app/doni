@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    {{- include "service.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "service.selector" . | nindent 4 }}
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      # Sem appProtocol: o Envoy fala HTTP/1.1 com o serviço, que os dois kits
+      # atendem (o Fastify do TS não aceita HTTP/2 sem TLS).

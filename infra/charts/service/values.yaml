@@ -1,0 +1,47 @@
+# Valores padrão do chart dos serviços. Cada serviço muda só o que precisa
+# em apps/<serviço>/deploy/values.yaml.
+
+# Nome do serviço: o do diretório em apps/ e o do database.
+name: ""
+
+# Imagem do serviço e a das migrações (estágio migrate do Dockerfile).
+# No ambiente local, o Tilt monta e troca as duas.
+image: ""
+migrateImage: ""
+
+replicas: 1
+
+# Tem database próprio: lê o DATABASE_URL do Secret pg-<nome> e roda o Job
+# de migração antes de subir (ADR 0022).
+database: true
+
+# Lê AUTH_ISSUER e AUTH_AUDIENCE do ConfigMap auth (ADR 0083).
+auth: true
+
+# Endpoint do coletor do OpenTelemetry (ADR 0031).
+otelEndpoint: http://otel-collector.observability.svc:4318
+
+# Variáveis a mais (nome: valor).
+env: {}
+
+# Services do Connect que a borda expõe, como "doni.identity.v1.IdentityService".
+# Os *InternalService nunca entram aqui (ADR 0073).
+routes: []
+
+# Borda (ADR 0084): o host público e o emissor dos tokens que o Envoy confere.
+edge:
+  gateway: doni
+  gatewayNamespace: envoy-gateway-system
+  host: api.doni.localhost
+  issuer: http://auth.doni.localhost
+  # Onde o Envoy busca as chaves do emissor (vazio: pelo endereço do emissor).
+  jwksBackend:
+    name: zitadel
+    namespace: zitadel
+    port: 8080
+
+resources:
+  requests:
+    memory: 128Mi
+  limits:
+    memory: 512Mi

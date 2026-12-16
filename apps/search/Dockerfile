@@ -3,7 +3,8 @@
 #
 #   docker build -f apps/search/Dockerfile --target prod -t doni/search .
 #
-# Estágios: deps → dev (Tilt) e deps → build → prod (CI).
+# Estágios: deps → dev (Tilt), deps → build → prod (CI) e migrate (o Job das
+# migrações, ADR 0022).
 
 # ---- deps: Go, buf e as dependências do search ----
 FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS deps
@@ -40,6 +41,10 @@ FROM deps AS build
 RUN --mount=type=cache,id=go-mod,target=/go/pkg/mod \
 	--mount=type=cache,id=go-build,target=/root/.cache/go-build \
 	cd apps/search && go build -trimpath -ldflags="-s -w" -o /out/search ./cmd/search
+
+# ---- migrate: as migrações, aplicadas por um Job antes do serviço (ADR 0022) ----
+FROM arigaio/atlas:1.4.4-community@sha256:38526859039f286199373562f14183b8b017c0319b6fad1ae5476aff349cff0d AS migrate
+COPY apps/search/migrations /migrations
 
 # ---- prod: só o binário, sem shell, usuário sem privilégios ----
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS prod

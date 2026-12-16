@@ -1,0 +1,72 @@
+# Um serviço do Doni no ambiente local: monta as imagens (estágios dev e
+# migrate do Dockerfile) e aplica o chart infra/charts/service com os valores
+# de apps/<serviço>/deploy/values.yaml.
+
+# Arquivos da raiz que os Dockerfiles usam.
+ROOT_FILES = [
+    'package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml',
+    'tsconfig.base.json', 'tsconfig.json',
+]
+
+
+def has_deploy(name):
+    return os.path.exists('apps/%s/deploy/values.yaml' % name)
+
+
+def service(name):
+    app = 'apps/' + name
+    go = os.path.exists(app + '/go.mod')
+    kit = 'libs/service-kit-go' if go else 'libs/service-kit-ts'
+    image = 'doni-' + name
+    migrate_image = 'doni-%s-migrate' % name
+
+    # Só o que o serviço usa: mudar outro serviço não reconstrói este.
+    context = ROOT_FILES + [app, kit, 'libs/contracts']
+
+    if go:
+        # O air recompila e reinicia quando o código chega (.air.toml).
+        live_update = [
+            fall_back_on([app + '/go.mod', app + '/go.sum', 'libs/contracts/proto']),
+            sync(app, '/repo/' + app),
+            sync(kit, '/repo/' + kit),
+        ]
+    else:
+        # O tsc --watch recompila e o node --watch reinicia (estágio dev).
+        live_update = [
+            fall_back_on([app + '/package.json', 'pnpm-lock.yaml', 'libs/contracts/proto']),
+            sync(app + '/src', '/repo/%s/src' % app),
+            sync(kit + '/src', '/repo/%s/src' % kit),
+        ]
+
+    docker_build(
+        image, '.',
+        dockerfile=app + '/Dockerfile',
+        target='dev',
+        only=context,
+        live_update=live_update,
+    )
+    docker_build(
+        migrate_image, '.',
+        dockerfile=app + '/Dockerfile',
+        target='migrate',
+        only=[app + '/migrations'],
+    )
+
+    k8s_yaml(helm(
+        'infra/charts/service',
+        name=name,
+        namespace='doni',
+        values=[app + '/deploy/values.yaml'],
+        set=['image=' + image, 'migrateImage=' + migrate_image],
+    ))
+    k8s_resource(
+        name + '-migrate',
+        resource_deps=['postgres'],
+        labels=['services'],
+    )
+    k8s_resource(
+        name,
+        objects=['%s:httproute' % name, '%s:securitypolicy' % name],
+        resource_deps=[name + '-migrate', 'zitadel-config', 'otel-collector', 'gateway'],
+        labels=['services'],
+    )

@@ -18,6 +18,14 @@ def zitadel():
         labels=['zitadel'],
     )
 
+    k8s_yaml('infra/zitadel/reference-grant.yaml')
+    k8s_resource(
+        new_name='zitadel-jwks-grant',
+        objects=['jwks-from-doni:referencegrant'],
+        resource_deps=['gateway', 'namespaces'],
+        labels=['zitadel'],
+    )
+
     # Projeto, apps e contas locais (ADR 0087), pelo OpenTofu.
     local_resource(
         'zitadel-config',

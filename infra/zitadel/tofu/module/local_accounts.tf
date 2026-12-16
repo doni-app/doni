@@ -47,3 +47,31 @@ resource "zitadel_user_grant" "admin" {
   user_id    = zitadel_human_user.local["admin"].id
   role_keys  = [zitadel_project_role.admin.role_key]
 }
+
+# Usuário de máquina do seed (ADR 0086). Com o papel de cliente de login, ele
+# entra como as contas locais sem navegador, e o seed chama os RPCs como elas.
+resource "zitadel_machine_user" "seed" {
+  count = var.local_accounts ? 1 : 0
+
+  org_id      = local.org_id
+  user_name   = "seed"
+  name        = "Seed do ambiente local"
+  description = "Entra como as contas locais para criar os dados de exemplo (ADR 0086)."
+
+  depends_on = [terraform_data.local_only]
+}
+
+resource "zitadel_instance_member" "seed" {
+  count = var.local_accounts ? 1 : 0
+
+  user_id = zitadel_machine_user.seed[0].id
+  roles   = ["IAM_LOGIN_CLIENT"]
+}
+
+resource "zitadel_personal_access_token" "seed" {
+  count = var.local_accounts ? 1 : 0
+
+  org_id          = local.org_id
+  user_id         = zitadel_machine_user.seed[0].id
+  expiration_date = "2029-01-01T00:00:00Z"
+}
