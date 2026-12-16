@@ -1,0 +1,13 @@
+# Geração do código TS a partir dos protos (ADRs 0070, 0071 e 0072).
+# O plugin vem do node_modules. O Go fica no buf.gen.go.yaml, para as imagens
+# dos serviços Go gerarem só o Go, sem Node.
+version: v2
+clean: true
+plugins:
+  - local: protoc-gen-es
+    out: gen/ts
+    # O código gerado importa o validate.proto, então ele também é gerado.
+    include_imports: true
+    opt:
+      - target=ts
+      - import_extension=js

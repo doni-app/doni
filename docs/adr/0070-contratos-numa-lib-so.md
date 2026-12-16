@@ -22,7 +22,7 @@ Escolhida: **uma lib só, `libs/contracts`** (projeto Nx `contracts`).
 
 ```
 libs/contracts/
-├── buf.yaml  buf.gen.yaml  buf.lock
+├── buf.yaml  buf.gen.ts.yaml  buf.gen.go.yaml  buf.lock
 ├── proto/doni/<contexto>/v1/*.proto
 ├── gen/ts/  gen/go/          gerados, fora do git (0071)
 ├── src/<contexto>/v1/        o que cada contexto exporta

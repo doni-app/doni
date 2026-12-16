@@ -1,6 +1,5 @@
-# Geração de código a partir dos protos (ADRs 0070, 0071 e 0072).
-# Os plugins rodam localmente: o de TS vem do node_modules, os de Go vêm do go.mod (`go tool`).
-# Rust e Elixir entram nos seus marcos (M4 e M7).
+# Geração do código Go a partir dos protos (ADRs 0070, 0071 e 0072).
+# Os plugins vêm do go.mod (`go tool`). Rust e Elixir entram nos seus marcos (M4 e M7).
 version: v2
 clean: true
 managed:
@@ -13,13 +12,6 @@ managed:
     - file_option: go_package_prefix
       value: github.com/doni-app/doni/libs/contracts/gen/go
 plugins:
-  - local: protoc-gen-es
-    out: gen/ts
-    # O código gerado importa o validate.proto, então ele também é gerado.
-    include_imports: true
-    opt:
-      - target=ts
-      - import_extension=js
   - local: [go, tool, protoc-gen-go]
     out: gen/go
     opt: paths=source_relative

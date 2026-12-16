@@ -2,7 +2,7 @@
 	"name": "@doni/contracts",
 	"version": "0.0.0",
 	"private": true,
-	"description": "Contratos do Doni em Protobuf (RPCs e eventos), com o código gerado para TS e Go.",
+	"description": "Contratos do Doni em Protobuf (RPCs e eventos), com o c\u00f3digo gerado para TS e Go.",
 	"license": "MIT",
 	"type": "module",
 	"exports": {
@@ -12,7 +12,7 @@
 		}
 	},
 	"scripts": {
-		"generate": "buf generate",
+		"generate": "buf generate --template buf.gen.ts.yaml && buf generate --template buf.gen.go.yaml",
 		"lint-proto": "buf lint && buf format --diff --exit-code",
 		"validate-asyncapi": "node scripts/validate-asyncapi.ts",
 		"test": "vitest run && go test ./..."
@@ -39,7 +39,8 @@
 				"inputs": [
 					"{projectRoot}/proto/**/*.proto",
 					"{projectRoot}/buf.yaml",
-					"{projectRoot}/buf.gen.yaml",
+					"{projectRoot}/buf.gen.ts.yaml",
+					"{projectRoot}/buf.gen.go.yaml",
 					"{projectRoot}/buf.lock",
 					"{projectRoot}/go.mod",
 					"{projectRoot}/package.json"
