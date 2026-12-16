@@ -6,9 +6,13 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/stretchr/testify/require"
 	"github.com/twmb/franz-go/pkg/kgo"
+	"google.golang.org/protobuf/proto"
+
+	identityv1 "github.com/doni-app/doni/libs/contracts/gen/go/doni/identity/v1"
 
 	"github.com/doni-app/doni/libs/service-kit-go/kittest"
 )
@@ -55,4 +59,20 @@ func TestMigrations_ReadsTheSQLFilesInOrderAndSkipsAtlasSum(t *testing.T) {
 	var x int
 	require.NoError(t, pool.QueryRow(context.Background(), "SELECT x FROM t").Scan(&x))
 	require.Equal(t, 2, x)
+}
+
+func TestCloudEvent_CarriesTheEnvelopeAndTheProtobuf(t *testing.T) {
+	eventID := uuid.NewV7()
+
+	rec := kittest.CloudEvent(t, "doni.identity.v1", "1", eventID, &identityv1.UserRegistered{UserId: "1"})
+
+	headers := map[string]string{}
+	for _, h := range rec.Headers {
+		headers[h.Key] = string(h.Value)
+	}
+	require.Equal(t, eventID.String(), headers["ce_id"])
+	require.Equal(t, "doni.identity.v1.UserRegistered", headers["ce_type"])
+	var got identityv1.UserRegistered
+	require.NoError(t, proto.Unmarshal(rec.Value, &got))
+	require.Equal(t, "1", got.GetUserId())
 }
