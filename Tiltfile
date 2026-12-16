@@ -19,6 +19,10 @@ if k8s_context() != 'kind-doni':
 # esconder nomes de usuário como "identity" deixaria os logs ilegíveis.
 secret_settings(disable_scrub=True)
 
+# A instalação do Zitadel roda os Jobs de preparo do banco e passa dos 30 s
+# padrão do Tilt.
+update_settings(k8s_upsert_timeout_secs=600)
+
 config.define_string('profile')
 config.define_string('only')
 cfg = config.parse()

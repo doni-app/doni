@@ -61,7 +61,7 @@ def service(name):
     ))
     k8s_resource(
         name + '-migrate',
-        resource_deps=['postgres'],
+        resource_deps=['databases'],
         labels=['services'],
     )
     k8s_resource(

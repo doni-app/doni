@@ -121,3 +121,13 @@ def postgres():
         resource_deps=['cnpg-operator'],
         labels=['postgres'],
     )
+
+    # O pod do Postgres fica pronto antes de o operador criar os databases.
+    # Quem usa um database (Zitadel, Jobs de migração) espera por este.
+    local_resource(
+        'databases',
+        cmd='kubectl --context kind-doni wait -n postgres database --all '
+            + '--for=jsonpath={.status.applied}=true --timeout=300s',
+        resource_deps=['postgres'],
+        labels=['postgres'],
+    )

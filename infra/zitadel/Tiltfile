@@ -13,7 +13,7 @@ def zitadel():
         namespace='zitadel',
         flags=['--version=' + ZITADEL_CHART, '--values=infra/zitadel/values.yaml', '--timeout=10m'],
         deps=['infra/zitadel/values.yaml'],
-        resource_deps=['zitadel-charts', 'postgres', 'gateway'],
+        resource_deps=['zitadel-charts', 'databases', 'gateway'],
         links=[link('http://auth.doni.localhost/ui/console', 'Console do Zitadel')],
         labels=['zitadel'],
     )

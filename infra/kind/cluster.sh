@@ -41,7 +41,17 @@ ensure_cluster() {
 		say "Ligando o cluster ($CLUSTER)"
 		docker start "$NODE" >/dev/null
 	fi
-	kubectl --context "$CONTEXT" wait --for=condition=Ready node --all --timeout=180s >/dev/null
+	# Logo depois de ligar, a API responde antes de aceitar pedidos (até
+	# "Forbidden"). Tenta de novo por até 3 minutos.
+	local i
+	for i in $(seq 1 90); do
+		if kubectl --context "$CONTEXT" wait --for=condition=Ready node --all --timeout=2s >/dev/null 2>&1; then
+			return 0
+		fi
+		sleep 2
+	done
+	echo "O cluster $CLUSTER não ficou pronto em 3 minutos. Tente: mise run dev --reset" >&2
+	exit 1
 }
 
 # O nó do kind não enxerga o localhost do computador. O containerd do nó
