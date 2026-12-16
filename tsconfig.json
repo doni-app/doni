@@ -20,6 +20,9 @@
 		},
 		{
 			"path": "./apps/identity"
+		},
+		{
+			"path": "./apps/organization"
 		}
 	]
 }
