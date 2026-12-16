@@ -32,3 +32,7 @@ Escolhida:
 - Bom: qualquer issue pode ir para qualquer dev, com o modelo para seguir.
 - Bom: o CI já nasce sabendo rodar TS e Go.
 - Atenção: o plano da fundação ganha um passo. O passo 6 vira "esqueleto dos serviços", e docs da comunidade, CI e push passam para o passo 7.
+
+## Mais informações
+
+- **Edição (2026-12-15):** o modelo Go também tem um RPC, `ListMyNotifications`, para mostrar a consulta, o handler Connect e o teste sem rede. É a primeira lista paginada ([0096](0096-paginacao-por-cursor.md)). O `Notification` é um agregado ([0045](0045-ddd-tatico-onde-ha-regra.md)).

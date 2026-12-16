@@ -50,3 +50,9 @@ As peças, com exemplos:
 ### Como confirmar
 
 - Revisão de PR: uma regra de negócio num serviço com DDD tático mora no agregado ou num objeto de valor, não no caso de uso.
+
+## Mais informações
+
+- **Revisão (2026-12-15), nos esqueletos do passo 6 ([0076](0076-esqueletos-dos-servicos-antes-das-issues.md)):** o **identity** e o **notification** passam para o lado do DDD tático.
+  - identity: o agregado `Account` guarda a regra do nome de exibição e não publica evento quando nada muda.
+  - notification: o agregado `Notification` nasce pendente e depois é enviado ou falha; essa troca de estado é uma regra. Ele também é o modelo Go de agregado e repositório para os serviços Go com DDD (donation, inventory, beneficiary e payment).
