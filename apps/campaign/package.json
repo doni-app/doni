@@ -1,0 +1,100 @@
+{
+	"name": "@doni/campaign",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Campanhas do Doni: metas, prazos e progresso.",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"test": "vitest run",
+		"start": "node --import ./dist/instrumentation.js dist/main.js"
+	},
+	"dependencies": {
+		"@bufbuild/protobuf": "catalog:",
+		"@bufbuild/protovalidate": "catalog:",
+		"@connectrpc/connect": "catalog:",
+		"@connectrpc/connect-fastify": "catalog:",
+		"@connectrpc/connect-node": "catalog:",
+		"@doni/contracts": "workspace:*",
+		"@doni/service-kit-ts": "workspace:*",
+		"@nestjs/common": "catalog:",
+		"@nestjs/core": "catalog:",
+		"@nestjs/platform-fastify": "catalog:",
+		"@opentelemetry/api": "catalog:",
+		"drizzle-orm": "catalog:",
+		"fastify": "catalog:",
+		"pg": "catalog:",
+		"reflect-metadata": "catalog:",
+		"rxjs": "catalog:"
+	},
+	"devDependencies": {
+		"@testcontainers/postgresql": "catalog:",
+		"@types/node": "catalog:",
+		"@types/pg": "catalog:",
+		"drizzle-kit": "catalog:",
+		"jose": "catalog:",
+		"testcontainers": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"nx": {
+		"name": "campaign",
+		"tags": [
+			"type:service"
+		],
+		"targets": {
+			"test": {
+				"cache": true,
+				"dependsOn": [
+					"^build"
+				],
+				"inputs": [
+					"default",
+					"^default"
+				]
+			},
+			"db:schema": {
+				"cache": true,
+				"dependsOn": [
+					"^build"
+				],
+				"inputs": [
+					"{projectRoot}/src/infrastructure/postgres/schema.ts",
+					"{projectRoot}/drizzle.config.ts",
+					"^default"
+				],
+				"outputs": [
+					"{projectRoot}/tmp/schema.sql"
+				],
+				"command": "mkdir -p tmp && drizzle-kit export > tmp/schema.sql",
+				"options": {
+					"cwd": "{projectRoot}"
+				}
+			},
+			"db:diff": {
+				"dependsOn": [
+					"db:schema"
+				],
+				"command": "mise exec -- atlas migrate diff {args.name} --env local",
+				"options": {
+					"cwd": "{projectRoot}"
+				}
+			},
+			"db:lint": {
+				"dependsOn": [
+					"db:schema"
+				],
+				"command": "mise exec -- atlas migrate lint --env local --latest 1",
+				"options": {
+					"cwd": "{projectRoot}"
+				}
+			},
+			"db:validate": {
+				"command": "mise exec -- atlas migrate validate --env local",
+				"options": {
+					"cwd": "{projectRoot}"
+				}
+			}
+		}
+	}
+}
