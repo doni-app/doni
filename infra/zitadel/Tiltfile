@@ -1,0 +1,28 @@
+# Zitadel local (ADR 0023, 0087): http://auth.doni.localhost
+
+load('ext://helm_resource', 'helm_resource', 'helm_repo')
+
+ZITADEL_CHART = '10.5.0'  # o chart é da v4.19.2; a imagem vai na v4.22.0 (values.yaml)
+
+
+def zitadel():
+    helm_repo('zitadel-charts', 'https://charts.zitadel.com', labels=['zitadel'])
+    helm_resource(
+        'zitadel',
+        'zitadel-charts/zitadel',
+        namespace='zitadel',
+        flags=['--version=' + ZITADEL_CHART, '--values=infra/zitadel/values.yaml', '--timeout=10m'],
+        deps=['infra/zitadel/values.yaml'],
+        resource_deps=['zitadel-charts', 'postgres', 'gateway'],
+        links=[link('http://auth.doni.localhost/ui/console', 'Console do Zitadel')],
+        labels=['zitadel'],
+    )
+
+    # Projeto, apps e contas locais (ADR 0087), pelo OpenTofu.
+    local_resource(
+        'zitadel-config',
+        cmd='infra/zitadel/tofu/apply.sh',
+        deps=['infra/zitadel/tofu/module', 'infra/zitadel/tofu/local/main.tf'],
+        resource_deps=['zitadel'],
+        labels=['zitadel'],
+    )

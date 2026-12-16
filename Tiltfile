@@ -59,3 +59,6 @@ gateway()
 
 load('./infra/observability/Tiltfile', 'observability')
 observability()
+
+load('./infra/zitadel/Tiltfile', 'zitadel')
+zitadel()

@@ -1,0 +1,64 @@
+# Valores do chart do Zitadel no ambiente local (ADR 0023, 0087).
+# Quem configura projeto, apps e contas é o OpenTofu (infra/zitadel/tofu).
+
+image:
+  tag: v4.22.0
+
+zitadel:
+  # Só vale dentro do kind. Na nuvem, vem do Infisical (ADR 0028).
+  masterkey: doni-local-masterkey-32-chars-ok
+  configmapConfig:
+    # O emissor dos tokens é http://auth.doni.localhost (ADR 0084). O Envoy
+    # recebe na porta 80, sem TLS: o navegador trata *.localhost como seguro.
+    ExternalDomain: auth.doni.localhost
+    ExternalPort: 80
+    ExternalSecure: false
+    TLS:
+      Enabled: false
+    FirstInstance:
+      Org:
+        Name: Doni
+        # Usuário de máquina com um token (PAT) no Secret iam-admin-pat.
+        # O OpenTofu usa esse token para configurar o resto.
+        Machine:
+          Machine:
+            Username: iam-admin
+            Name: Administrador automático (OpenTofu)
+          MachineKey:
+            ExpirationDate: "2029-01-01T00:00:00Z"
+            Type: 1
+          Pat:
+            ExpirationDate: "2029-01-01T00:00:00Z"
+
+# O database e o usuário já existem (CloudNativePG, infra/postgres), então o
+# Zitadel só cria as tabelas dele.
+initJob:
+  command: zitadel
+env:
+  - name: ZITADEL_DATABASE_POSTGRES_DSN
+    valueFrom:
+      secretKeyRef:
+        name: pg-zitadel
+        key: DATABASE_URL
+
+gateway:
+  httpRoute:
+    enabled: true
+    parentRefs:
+      - name: doni
+        namespace: envoy-gateway-system
+
+# O Secret iam-admin-pat precisa sobreviver a um `tilt down`: o Zitadel só
+# cria o usuário de máquina na primeira instalação, e os dados ficam no banco.
+cleanupJob:
+  enabled: false
+
+login:
+  image:
+    tag: v4.22.0
+  gateway:
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: doni
+          namespace: envoy-gateway-system

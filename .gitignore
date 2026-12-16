@@ -22,8 +22,9 @@ apps/*/internal/infrastructure/postgres/db/
 .env.*
 !.env.example
 
-# Extensões baixadas pelo Tilt
+# Extensões baixadas pelo Tilt e provedores do OpenTofu
 tilt_modules/
+.terraform/
 
 # Logs
 *.log
