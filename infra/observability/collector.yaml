@@ -1,0 +1,61 @@
+# Valores do chart opentelemetry-collector (ADR 0031).
+#
+# Um coletor por nó (DaemonSet). Ele recebe rastros, métricas e logs por OTLP
+# e lê os logs que os pods escrevem na saída padrão (ADR 0081). Os serviços
+# sempre mandam para o coletor:
+#   OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector.observability.svc:4318
+fullnameOverride: otel-collector
+mode: daemonset
+image:
+  repository: otel/opentelemetry-collector-contrib
+service:
+  enabled: true
+
+presets:
+  # Lê /var/log/pods de todos os pods do nó.
+  logsCollection:
+    enabled: true
+  # Acrescenta namespace, pod e deployment a tudo que passa.
+  kubernetesAttributes:
+    enabled: true
+
+config:
+  receivers:
+    jaeger: null
+    zipkin: null
+  processors:
+    # Os serviços escrevem uma linha JSON por log. Os campos viram
+    # atributos, e o trace_id liga o log ao rastro no Grafana.
+    transform/json-logs:
+      error_mode: ignore
+      log_statements:
+        - context: log
+          conditions:
+            - IsMatch(log.body, "^\\{")
+          statements:
+            - merge_maps(log.attributes, ParseJSON(log.body), "upsert")
+            - set(log.trace_id.string, log.attributes["trace_id"]) where log.attributes["trace_id"] != nil
+            - set(log.span_id.string, log.attributes["span_id"]) where log.attributes["span_id"] != nil
+  exporters:
+    otlp/lgtm:
+      endpoint: lgtm.observability.svc:4317
+      tls:
+        insecure: true
+  service:
+    pipelines:
+      logs:
+        receivers: [otlp, filelog]
+        processors: [memory_limiter, k8sattributes, transform/json-logs, batch]
+        exporters: [otlp/lgtm]
+      metrics:
+        receivers: [otlp, prometheus]
+        processors: [memory_limiter, k8sattributes, batch]
+        exporters: [otlp/lgtm]
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, k8sattributes, batch]
+        exporters: [otlp/lgtm]
+
+resources:
+  limits:
+    memory: 512Mi

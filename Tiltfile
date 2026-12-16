@@ -56,3 +56,6 @@ postgres()
 
 load('./infra/gateway/Tiltfile', 'gateway')
 gateway()
+
+load('./infra/observability/Tiltfile', 'observability')
+observability()

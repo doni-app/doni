@@ -1,0 +1,26 @@
+# Observabilidade local (ADR 0031): Grafana LGTM + um OTel Collector por nó.
+
+load('ext://helm_resource', 'helm_resource', 'helm_repo')
+
+COLLECTOR_CHART = '0.184.3'  # coletor 0.166.0
+
+
+def observability():
+    k8s_yaml('infra/observability/lgtm.yaml')
+    k8s_resource(
+        'lgtm',
+        objects=['lgtm-data:persistentvolumeclaim', 'grafana:httproute'],
+        resource_deps=['namespaces', 'gateway'],
+        links=[link('http://grafana.doni.localhost', 'Grafana')],
+        labels=['observability'],
+    )
+    helm_repo('open-telemetry', 'https://open-telemetry.github.io/opentelemetry-helm-charts', labels=['observability'])
+    helm_resource(
+        'otel-collector',
+        'open-telemetry/opentelemetry-collector',
+        namespace='observability',
+        flags=['--version=' + COLLECTOR_CHART, '--values=infra/observability/collector.yaml'],
+        deps=['infra/observability/collector.yaml'],
+        resource_deps=['open-telemetry', 'lgtm'],
+        labels=['observability'],
+    )

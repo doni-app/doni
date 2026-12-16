@@ -1,0 +1,98 @@
+# Grafana LGTM do ambiente local (ADR 0031): uma imagem só com Grafana,
+# Loki (logs), Tempo (rastros) e Prometheus (métricas). Só recebe do coletor.
+# Na nuvem, o que fica atrás do coletor é decidido no teste da nuvem.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lgtm-data
+  namespace: observability
+  annotations:
+    tilt.dev/down-policy: keep
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lgtm
+  namespace: observability
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate # o volume só aceita um pod por vez
+  selector:
+    matchLabels:
+      app: lgtm
+  template:
+    metadata:
+      labels:
+        app: lgtm
+    spec:
+      containers:
+        - name: lgtm
+          image: grafana/otel-lgtm:0.43.0
+          ports:
+            - name: grafana
+              containerPort: 3000
+            - name: otlp-grpc
+              containerPort: 4317
+            - name: otlp-http
+              containerPort: 4318
+          env:
+            # Guarda 7 dias, como na nuvem (ADR 0031).
+            - name: PROMETHEUS_EXTRA_ARGS
+              value: --storage.tsdb.retention.time=7d
+            - name: LOKI_EXTRA_ARGS
+              value: -store.retention=7d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem
+          readinessProbe:
+            exec:
+              command: [/otel-lgtm/docker/healthcheck.sh]
+            periodSeconds: 10
+            failureThreshold: 30
+          resources:
+            requests:
+              memory: 512Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: lgtm-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lgtm
+  namespace: observability
+spec:
+  selector:
+    app: lgtm
+  ports:
+    - name: grafana
+      port: 3000
+    - name: otlp-grpc
+      port: 4317
+    - name: otlp-http
+      port: 4318
+---
+# http://grafana.doni.localhost (sem login: o Grafana local é aberto).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: grafana
+  namespace: observability
+spec:
+  parentRefs:
+    - name: doni
+      namespace: envoy-gateway-system
+  hostnames: [grafana.doni.localhost]
+  rules:
+    - backendRefs:
+        - name: lgtm
+          port: 3000
