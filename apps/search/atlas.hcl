@@ -9,7 +9,7 @@
 # tmp/schema.sql (fora do git).
 env "local" {
   src = "file://tmp/schema.sql"
-  dev = "docker://postgres/18.7-alpine/dev?search_path=public"
+  dev = "docker://postgres/19.0-alpine/dev?search_path=public"
   migration {
     dir = "file://migrations"
   }

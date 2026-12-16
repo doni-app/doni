@@ -23,7 +23,7 @@ import (
 )
 
 // PostgresImage é a mesma versão do kit TS e do CloudNativePG local.
-const PostgresImage = "postgres:18.7-alpine"
+const PostgresImage = "postgres:19.0-alpine"
 
 var (
 	pgOnce sync.Once

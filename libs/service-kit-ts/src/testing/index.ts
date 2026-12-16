@@ -21,7 +21,7 @@ import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { Pool } from "pg";
 
 /** A mesma imagem dos testes do kit e do kit Go. */
-export const POSTGRES_IMAGE = "postgres:18.7-alpine";
+export const POSTGRES_IMAGE = "postgres:19.0-alpine";
 
 /** O que o `applyMigrations` precisa: o `Pool` ou um `Client` do `pg` servem. */
 export interface SqlRunner {

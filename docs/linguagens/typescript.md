@@ -115,7 +115,7 @@ schema.ts ──drizzle-kit export──▶ tmp/schema.sql (fora do git)
 | `nx run identity:db:lint`              | avisa de mudança destrutiva na última migração      |
 | `nx run identity:db:validate`          | confere o `atlas.sum` (ninguém editou uma migração) |
 
-- O Atlas calcula as diferenças num Postgres descartável (`docker://postgres/18.7-alpine`), então precisa do Docker.
+- O Atlas calcula as diferenças num Postgres descartável (`docker://postgres/19.0-alpine`), então precisa do Docker.
 - Nunca edite uma migração que já foi para a `develop`: crie outra.
 - O `drizzle-kit` pede a permissão `skills` do pnpm (instalar skills de agente que vêm no pacote). Ela está negada em `permissions` no `pnpm-workspace.yaml`: as nossas skills ficam em `.agents/skills`.
 
@@ -164,7 +164,7 @@ startTelemetry({ service: "identity" });
 
 ## Testes
 
-**Vitest** ([0035](../adr/0035-vitest-e-jest-para-testes.md)) e **Testcontainers** com o Postgres de verdade (`postgres:18.7-alpine`) ([0036](../adr/0036-playwright-maestro-e-testcontainers.md)). É preciso ter o Docker rodando.
+**Vitest** ([0035](../adr/0035-vitest-e-jest-para-testes.md)) e **Testcontainers** com o Postgres de verdade (`postgres:19.0-alpine`) ([0036](../adr/0036-playwright-maestro-e-testcontainers.md)). É preciso ter o Docker rodando.
 
 - O `testcontainers` traz o `ssh2` e o `cpu-features`, que tentam compilar bindings nativos de SSH. Ficam bloqueados no `allowBuilds`: o Testcontainers fala com o Docker pelo socket local.
 - **`@doni/service-kit-ts/testing`**: `startPostgres({ migrations })` sobe o Postgres e aplica os `.sql` de `migrations/` em ordem, sem o binário do Atlas. O teste de integração do identity é o exemplo.

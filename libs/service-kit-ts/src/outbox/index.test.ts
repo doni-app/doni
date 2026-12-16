@@ -75,7 +75,7 @@ describe("tabela outbox no Postgres de verdade", () => {
 	let pool: Pool;
 
 	beforeAll(async () => {
-		container = await new PostgreSqlContainer("postgres:18.7-alpine").start();
+		container = await new PostgreSqlContainer("postgres:19.0-alpine").start();
 		pool = new Pool({ connectionString: container.getConnectionUri() });
 		const sql = await readFile(
 			new URL("./schema.sql", import.meta.url),

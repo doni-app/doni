@@ -32,7 +32,7 @@ describe("applyMigrations", () => {
 });
 
 describe("startPostgres", () => {
-	it("sobe o Postgres 18 com as migrações aplicadas", async () => {
+	it("sobe o Postgres 19 com as migrações aplicadas", async () => {
 		const dir = await migrationsDir({
 			"20261215000001_init.sql":
 				"CREATE TABLE accounts (user_id text PRIMARY KEY);\nCREATE INDEX accounts_idx ON accounts (user_id);",
@@ -42,7 +42,7 @@ describe("startPostgres", () => {
 			const version = await db.pool.query<{ server_version: string }>(
 				"show server_version",
 			);
-			expect(version.rows[0]?.server_version).toMatch(/^18\./);
+			expect(version.rows[0]?.server_version).toMatch(/^19\./);
 			const tables = await db.pool.query(
 				"select 1 from information_schema.tables where table_name = 'accounts'",
 			);

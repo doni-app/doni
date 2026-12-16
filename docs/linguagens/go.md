@@ -204,7 +204,7 @@ Os mais polêmicos (`wrapcheck`, `varnamelen`) ficam de fora.
 
 **`testing` com testify, só `require` e `assert`**, sem suítes nem mocks. As portas são substituídas por **fakes escritos à mão**: código comum, fácil de ler e de depurar. Integração com Testcontainers ([0036](../adr/0036-playwright-maestro-e-testcontainers.md)), pelo pacote `kittest` do kit:
 
-- `kittest.Postgres(t, schemas...)`: `postgres:18.7-alpine`, um container por binário de teste e um database novo por chamada.
+- `kittest.Postgres(t, schemas...)`: `postgres:19.0-alpine`, um container por binário de teste e um database novo por chamada.
 - `kittest.Kafka(t)`: `apache/kafka-native:4.4.0`, o mesmo Kafka do Strimzi 1.4, sobe em ~1 s. O módulo Kafka do testcontainers-go só aceita imagens da Confluent, por isso o container é montado no `kittest`.
 - `kittest.Migrations(t, "../../migrations")`: os `.sql` das migrações, para o `kittest.Postgres` montar o mesmo banco do cluster, sem o binário do Atlas.
 - `kittest.CloudEvent(t, tópico, chave, id, evento)` e `kittest.Produce(t, broker, registros...)`: publicam como a outbox publica, com o envelope nos headers.
