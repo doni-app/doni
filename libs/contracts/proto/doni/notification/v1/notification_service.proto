@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package doni.notification.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+// Notificações de quem está logado, chamado pelo app e pela web.
+// As notificações nascem dos eventos dos outros contextos (ADR 0078).
+service NotificationService {
+  // Lista as notificações de quem está logado, das mais novas para as mais
+  // antigas. Paginada por cursor (ADR 0096).
+  rpc ListMyNotifications(ListMyNotificationsRequest) returns (ListMyNotificationsResponse);
+}
+
+// O assunto da notificação. O texto que a pessoa lê sai daqui, no app.
+enum NotificationKind {
+  NOTIFICATION_KIND_UNSPECIFIED = 0;
+  // Boas-vindas, depois do cadastro.
+  NOTIFICATION_KIND_WELCOME = 1;
+}
+
+enum NotificationStatus {
+  NOTIFICATION_STATUS_UNSPECIFIED = 0;
+  // Ainda não foi enviada por nenhum canal.
+  NOTIFICATION_STATUS_PENDING = 1;
+  // Enviada por pelo menos um canal.
+  NOTIFICATION_STATUS_SENT = 2;
+  // Nenhum canal conseguiu enviar.
+  NOTIFICATION_STATUS_FAILED = 3;
+}
+
+message Notification {
+  // UUIDv7 (ADR 0051).
+  string id = 1;
+  NotificationKind kind = 2;
+  NotificationStatus status = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message ListMyNotificationsRequest {
+  // 0 = o padrão (20). No máximo 50 (ADR 0096).
+  int32 page_size = 1 [(buf.validate.field).int32 = {
+    gte: 0
+    lte: 50
+  }];
+  // Vazio na primeira página; depois, o next_page_token da resposta anterior.
+  string page_token = 2 [(buf.validate.field).string.max_len = 512];
+}
+
+message ListMyNotificationsResponse {
+  repeated Notification notifications = 1;
+  // Vazio quando não há mais páginas.
+  string next_page_token = 2;
+}

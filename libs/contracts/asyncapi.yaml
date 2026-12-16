@@ -30,6 +30,13 @@ operations:
     messages:
       - $ref: "#/channels/identity/messages/UserRegistered"
       - $ref: "#/channels/identity/messages/ProfileUpdated"
+  notificationReceivesIdentityEvents:
+    action: receive
+    summary: O notification escuta o UserRegistered para criar a notificação de boas-vindas.
+    channel:
+      $ref: "#/channels/identity"
+    messages:
+      - $ref: "#/channels/identity/messages/UserRegistered"
 
 components:
   messageTraits:

@@ -11,6 +11,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	identityv1 "github.com/doni-app/doni/libs/contracts/gen/go/doni/identity/v1"
+	notificationv1 "github.com/doni-app/doni/libs/contracts/gen/go/doni/notification/v1"
 )
 
 func TestUpdateProfileRequest_RejectsShortNameWithMessageInPortuguese(t *testing.T) {
@@ -63,4 +64,15 @@ func TestUserRegistered_AcceptsValidEvent(t *testing.T) {
 		OccurredAt: timestamppb.Now(),
 	}
 	require.NoError(t, protovalidate.Validate(event))
+}
+
+func TestListMyNotificationsRequest_LimitsThePageSize(t *testing.T) {
+	require.NoError(t, protovalidate.Validate(&notificationv1.ListMyNotificationsRequest{PageSize: 0}))
+	require.NoError(t, protovalidate.Validate(&notificationv1.ListMyNotificationsRequest{PageSize: 50}))
+
+	err := protovalidate.Validate(&notificationv1.ListMyNotificationsRequest{PageSize: 51})
+
+	var verr *protovalidate.ValidationError
+	require.True(t, errors.As(err, &verr))
+	require.Equal(t, "int32.gte_lte", verr.Violations[0].Proto.GetRuleId())
 }

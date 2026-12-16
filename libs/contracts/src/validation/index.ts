@@ -34,6 +34,11 @@ const byRuleSuffix: Readonly<Record<string, string>> = {
 	gte: "Valor abaixo do permitido.",
 	lt: "Valor acima do permitido.",
 	lte: "Valor acima do permitido.",
+	// Intervalo (gte e lte juntos, por exemplo): o ruleId junta os dois.
+	gt_lt: "Valor fora do intervalo permitido.",
+	gt_lte: "Valor fora do intervalo permitido.",
+	gte_lt: "Valor fora do intervalo permitido.",
+	gte_lte: "Valor fora do intervalo permitido.",
 	min_items: "Escolha mais itens.",
 	max_items: "Itens demais.",
 	unique: "Há itens repetidos.",

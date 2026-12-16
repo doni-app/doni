@@ -6,6 +6,7 @@ import {
 	UpdateProfileRequestSchema,
 	UserRegisteredSchema,
 } from "../identity/v1/index.js";
+import { ListMyNotificationsRequestSchema } from "../notification/v1/index.js";
 import { messageFor } from "./index.js";
 
 const validator = createValidator();
@@ -60,6 +61,20 @@ describe("mensagens de validação", () => {
 	it("traduz pelo fim do ruleId quando a regra vale para vários tipos", () => {
 		expect(messageFor({ ruleId: "int64.gte", message: "value must be…" })).toBe(
 			"Valor abaixo do permitido.",
+		);
+	});
+
+	it("traduz o intervalo, que junta duas regras num ruleId só", () => {
+		const result = validator.validate(
+			ListMyNotificationsRequestSchema,
+			create(ListMyNotificationsRequestSchema, { pageSize: 51 }),
+		);
+		expect(result.kind).toBe("invalid");
+		if (result.kind !== "invalid") return;
+		const [violation] = result.violations;
+		expect(violation?.ruleId).toBe("int32.gte_lte");
+		expect(violation && messageFor(violation)).toBe(
+			"Valor fora do intervalo permitido.",
 		);
 	});
 });
