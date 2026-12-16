@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Pausa o ambiente local; os dados ficam (ADR 0085)"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/infra/kind/cluster.sh"
+
+require_docker
+if pgrep -x tilt >/dev/null; then
+	echo "O Tilt ainda está rodando. Feche-o (Ctrl+C) antes de pausar." >&2
+	exit 1
+fi
+if cluster_exists; then
+	say "Pausando o cluster $CLUSTER. Para voltar: mise run dev"
+	docker stop "$NODE" >/dev/null
+fi

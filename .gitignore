@@ -22,6 +22,9 @@ apps/*/internal/infrastructure/postgres/db/
 .env.*
 !.env.example
 
+# Extensões baixadas pelo Tilt
+tilt_modules/
+
 # Logs
 *.log
 
