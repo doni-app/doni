@@ -1,0 +1,64 @@
+{
+	"$schema": "../../node_modules/nx/schemas/project-schema.json",
+	"name": "payment",
+	"projectType": "application",
+	"tags": ["type:service"],
+	"targets": {
+		"db:schema": {
+			"cache": true,
+			"command": "mkdir -p tmp && cat internal/infrastructure/postgres/schema.sql ../../libs/service-kit-go/outbox/schema.sql > tmp/schema.sql",
+			"options": {
+				"cwd": "{projectRoot}"
+			},
+			"inputs": [
+				"{projectRoot}/internal/infrastructure/postgres/schema.sql",
+				"{workspaceRoot}/libs/service-kit-go/outbox/schema.sql"
+			],
+			"outputs": ["{projectRoot}/tmp/schema.sql"]
+		},
+		"db:diff": {
+			"dependsOn": ["db:schema"],
+			"command": "mise exec -- atlas migrate diff {args.name} --env local",
+			"options": {
+				"cwd": "{projectRoot}"
+			}
+		},
+		"db:lint": {
+			"dependsOn": ["db:schema"],
+			"command": "mise exec -- atlas migrate lint --env local --latest 1",
+			"options": {
+				"cwd": "{projectRoot}"
+			}
+		},
+		"db:validate": {
+			"command": "mise exec -- atlas migrate validate --env local",
+			"options": {
+				"cwd": "{projectRoot}"
+			}
+		},
+		"test": {
+			"dependsOn": ["^generate"]
+		},
+		"lint": {
+			"dependsOn": ["^generate"]
+		},
+		"build": {
+			"dependsOn": ["^generate"],
+			"inputs": ["default", "^default"],
+			"outputs": ["{projectRoot}/dist"],
+			"options": {
+				"main": "./cmd/payment",
+				"outputPath": "dist/payment",
+				"env": {
+					"CGO_ENABLED": "0"
+				}
+			}
+		},
+		"serve": {
+			"dependsOn": ["^generate"],
+			"options": {
+				"main": "./cmd/payment"
+			}
+		}
+	}
+}

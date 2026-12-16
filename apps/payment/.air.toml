@@ -1,0 +1,16 @@
+# Recompila e reinicia o payment quando o código muda: o estágio dev do
+# Dockerfile (ADR 0082). Roda na raiz do repositório, para ver o kit e os
+# contratos gerados também:  air -c apps/payment/.air.toml
+root = "."
+tmp_dir = "apps/payment/tmp"
+
+[build]
+  # De dentro do serviço: a imagem não tem o go.work (GOWORK=off, como no build).
+  cmd = "cd apps/payment && go build -o tmp/payment ./cmd/payment"
+  entrypoint = ["apps/payment/tmp/payment"]
+  include_dir = ["apps/payment", "libs/service-kit-go", "libs/contracts/gen/go"]
+  include_ext = ["go"]
+  exclude_dir = ["apps/payment/tmp"]
+  exclude_regex = ["_test\\.go$"]
+  # O Tilt sincroniza vários arquivos de uma vez; espera eles chegarem.
+  delay = 500

@@ -5,6 +5,7 @@ use (
 	./apps/donation
 	./apps/inventory
 	./apps/notification
+	./apps/payment
 	./libs/contracts
 	./libs/service-kit-go
 )
