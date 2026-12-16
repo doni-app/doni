@@ -1,0 +1,25 @@
+# Namespaces do ambiente. Os operadores criam os seus (cnpg-system, strimzi…).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: doni # os serviços
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: postgres
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kafka
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: zitadel
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability

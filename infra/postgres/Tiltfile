@@ -1,0 +1,123 @@
+# Postgres local (ADR 0021): o operador CloudNativePG e um cluster com um
+# database e um usuário por serviço, mais um para o Zitadel.
+
+load('ext://helm_resource', 'helm_resource', 'helm_repo')
+
+CNPG_CHART = '0.30.0'  # operador 1.31.0
+IMAGE = 'ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie'
+
+# Quem tem database próprio. Os serviços leem o DATABASE_URL do Secret
+# pg-<nome> no namespace doni; o Zitadel, do Secret no namespace zitadel.
+SERVICES = [
+    'beneficiary', 'campaign', 'donation', 'identity', 'inventory',
+    'notification', 'organization', 'payment', 'reputation', 'search',
+    'volunteer',
+]
+DATABASES = SERVICES + ['zitadel']
+
+# Só no kind. Na nuvem, as senhas vêm do Infisical (ADR 0028).
+LOCAL_PASSWORD = 'doni-local'
+HOST = 'doni-pg-rw.postgres.svc'
+
+# Objetos com dados não são apagados pelo `tilt down` (ADR 0085).
+KEEP = {'tilt.dev/down-policy': 'keep'}
+
+
+def _cluster():
+    return {
+        'apiVersion': 'postgresql.cnpg.io/v1',
+        'kind': 'Cluster',
+        'metadata': {'name': 'doni-pg', 'namespace': 'postgres', 'annotations': KEEP},
+        'spec': {
+            # Na nuvem, primário + réplica. No computador, uma instância basta.
+            'instances': 1,
+            'imageName': IMAGE,
+            'storage': {'size': '5Gi'},
+            'postgresql': {
+                'parameters': {
+                    # Teto do WAL guardado por um slot do Debezium parado (ADR 0020).
+                    'max_slot_wal_keep_size': '2GB',
+                },
+            },
+            'managed': {
+                'roles': [_role(db) for db in DATABASES] + [{
+                    # O Debezium lê o WAL de todos os databases (ADR 0020).
+                    'name': 'debezium',
+                    'login': True,
+                    'replication': True,
+                    'passwordSecret': {'name': 'pg-role-debezium'},
+                }],
+            },
+        },
+    }
+
+
+def _role(name):
+    return {
+        'name': name,
+        'login': True,
+        'passwordSecret': {'name': 'pg-role-' + name},
+    }
+
+
+def _role_secret(name):
+    return {
+        'apiVersion': 'v1',
+        'kind': 'Secret',
+        'metadata': {'name': 'pg-role-' + name, 'namespace': 'postgres'},
+        'type': 'kubernetes.io/basic-auth',
+        'stringData': {'username': name, 'password': LOCAL_PASSWORD},
+    }
+
+
+def _database(name):
+    return {
+        'apiVersion': 'postgresql.cnpg.io/v1',
+        'kind': 'Database',
+        'metadata': {'name': name, 'namespace': 'postgres', 'annotations': KEEP},
+        'spec': {'cluster': {'name': 'doni-pg'}, 'name': name, 'owner': name},
+    }
+
+
+def _url_secret(name, namespace):
+    url = 'postgresql://%s:%s@%s:5432/%s' % (name, LOCAL_PASSWORD, HOST, name)
+    return {
+        'apiVersion': 'v1',
+        'kind': 'Secret',
+        'metadata': {'name': 'pg-' + name, 'namespace': namespace},
+        'stringData': {'DATABASE_URL': url, 'username': name, 'password': LOCAL_PASSWORD},
+    }
+
+
+def postgres():
+    helm_repo('cnpg-charts', 'https://cloudnative-pg.github.io/charts', labels=['postgres'])
+    helm_resource(
+        'cnpg-operator',
+        'cnpg-charts/cloudnative-pg',
+        namespace='cnpg-system',
+        flags=['--version=' + CNPG_CHART, '--create-namespace'],
+        resource_deps=['cnpg-charts', 'namespaces'],
+        labels=['postgres'],
+    )
+
+    objects = [_cluster()]
+    objects += [_role_secret(db) for db in DATABASES + ['debezium']]
+    objects += [_database(db) for db in DATABASES]
+    objects += [_url_secret(s, 'doni') for s in SERVICES]
+    objects += [_url_secret('zitadel', 'zitadel')]
+    k8s_yaml(encode_yaml_stream(objects))
+
+    names = ['doni-pg:cluster']
+    names += ['pg-role-%s:secret' % db for db in DATABASES + ['debezium']]
+    names += ['%s:database' % db for db in DATABASES]
+    names += ['pg-%s:secret:doni' % s for s in SERVICES]
+    names += ['pg-zitadel:secret:zitadel']
+    k8s_resource(
+        new_name='postgres',
+        objects=names,
+        # O Tilt não liga sozinho o Cluster aos pods que o operador cria.
+        extra_pod_selectors=[{'cnpg.io/cluster': 'doni-pg'}],
+        pod_readiness='wait',
+        resource_deps=['cnpg-operator'],
+        labels=['postgres'],
+    )

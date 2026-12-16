@@ -15,6 +15,10 @@ v1alpha1.extension_repo(
 if k8s_context() != 'kind-doni':
     fail('O ambiente local só roda no contexto kind-doni (agora: %s). Use `mise run dev`.' % k8s_context())
 
+# As senhas do ambiente local não são segredo (só valem dentro do kind), e
+# esconder nomes de usuário como "identity" deixaria os logs ilegíveis.
+secret_settings(disable_scrub=True)
+
 config.define_string('profile')
 config.define_string('only')
 cfg = config.parse()
@@ -38,3 +42,14 @@ if PROFILE not in PROFILES:
 
 services = ONLY if ONLY else PROFILES[PROFILE]
 print('Perfil: %s · serviços: %s' % (PROFILE, ', '.join(services) or 'nenhum'))
+
+# Infraestrutura (perfil infra, em todos os perfis).
+k8s_yaml('infra/namespaces/namespaces.yaml')
+k8s_resource(
+    new_name='namespaces',
+    objects=['doni:namespace', 'postgres:namespace', 'kafka:namespace', 'zitadel:namespace', 'observability:namespace'],
+    labels=['cluster'],
+)
+
+load('./infra/postgres/Tiltfile', 'postgres')
+postgres()
