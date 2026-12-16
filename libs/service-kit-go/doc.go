@@ -15,7 +15,8 @@
 //	outbox     a tabela outbox e as linhas de evento (ADR 0020)
 //	consumer   consumo do Kafka com inbox, tentativas e DLQ (ADR 0078)
 //	server     o servidor HTTP com ConnectRPC e desligamento limpo
-//	kittest    Postgres e Kafka de verdade para os testes (ADR 0036)
+//	page       paginação por cursor: tamanho e token (ADR 0096)
+//	kittest    Postgres, Kafka, migrações e tokens de verdade para os testes (ADR 0036)
 //
 // Os pacotes domainerr e id não dependem de nada de fora da biblioteca
 // padrão: são os únicos que o domain/ dos serviços pode importar.

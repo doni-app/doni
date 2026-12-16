@@ -9,6 +9,8 @@ buf = "1.76.0"
 # Go: lint (lista em .golangci.yml) e formatação (docs/linguagens/go.md)
 golangci-lint = "2.16.0"
 gofumpt = "0.12.0"
+# Gera o código Go das consultas SQL (ADR 0022). Binário, porque compila C (o parser do Postgres).
+sqlc = "1.31.1"
 
 # Atlas Community (Apache 2.0), para as migrações de todos os serviços (ADR 0022).
 # O registro do mise aponta para um endereço que não tem a versão Community

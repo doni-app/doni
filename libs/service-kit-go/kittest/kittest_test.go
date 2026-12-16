@@ -2,6 +2,8 @@ package kittest_test
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -35,4 +37,22 @@ func TestPostgres_GivesEachCallAFreshDatabase(t *testing.T) {
 	require.NoError(t, err)
 	_, err = b.Exec(context.Background(), "SELECT * FROM t")
 	require.Error(t, err, "a tabela só existe no database de a")
+}
+
+func TestMigrations_ReadsTheSQLFilesInOrderAndSkipsAtlasSum(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, content string) {
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600))
+	}
+	write("20261216000000_second.sql", "INSERT INTO t VALUES (2);")
+	write("20261215000000_first.sql", "CREATE TABLE t (x int);")
+	write("atlas.sum", "h1:abc")
+
+	sqls := kittest.Migrations(t, dir)
+
+	require.Equal(t, []string{"CREATE TABLE t (x int);", "INSERT INTO t VALUES (2);"}, sqls)
+	pool := kittest.Postgres(t, sqls...)
+	var x int
+	require.NoError(t, pool.QueryRow(context.Background(), "SELECT x FROM t").Scan(&x))
+	require.Equal(t, 2, x)
 }
