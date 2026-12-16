@@ -15,12 +15,17 @@ linters:
     depguard:
       rules:
         # O domínio não importa nada de fora dele, a não ser as peças neutras do kit (ADR 0046).
+        # Os testes do domínio ficam fora da regra (usam testify).
         domain:
-          files: ["**/internal/domain/**"]
+          files: ["**/internal/domain/**", "!$test"]
           allow:
             - $gostd
             - github.com/doni-app/doni/libs/service-kit-go/domainerr
             - github.com/doni-app/doni/libs/service-kit-go/id
+            # Outros pacotes do domain/ do próprio serviço. O internal/ do Go já
+            # barra outro serviço, e importar application/ ou infrastructure/
+            # daqui seria um ciclo de import (eles importam o domínio).
+            - github.com/doni-app/doni/apps/
         # A aplicação não importa driver de banco, framework nem os tipos gerados do .proto.
         application:
           files: ["**/internal/application/**"]
