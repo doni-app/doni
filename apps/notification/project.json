@@ -7,7 +7,9 @@
 		"db:generate": {
 			"cache": true,
 			"command": "mise exec -- sqlc generate",
-			"options": { "cwd": "{projectRoot}" },
+			"options": {
+				"cwd": "{projectRoot}"
+			},
 			"inputs": [
 				"{projectRoot}/sqlc.yaml",
 				"{projectRoot}/internal/infrastructure/postgres/schema.sql",
@@ -19,7 +21,9 @@
 		"db:schema": {
 			"cache": true,
 			"command": "mkdir -p tmp && cat internal/infrastructure/postgres/schema.sql ../../libs/service-kit-go/consumer/inbox.sql > tmp/schema.sql",
-			"options": { "cwd": "{projectRoot}" },
+			"options": {
+				"cwd": "{projectRoot}"
+			},
 			"inputs": [
 				"{projectRoot}/internal/infrastructure/postgres/schema.sql",
 				"{workspaceRoot}/libs/service-kit-go/consumer/inbox.sql"
@@ -29,22 +33,46 @@
 		"db:diff": {
 			"dependsOn": ["db:schema"],
 			"command": "mise exec -- atlas migrate diff {args.name} --env local",
-			"options": { "cwd": "{projectRoot}" }
+			"options": {
+				"cwd": "{projectRoot}"
+			}
 		},
 		"db:lint": {
 			"dependsOn": ["db:schema"],
 			"command": "mise exec -- atlas migrate lint --env local --latest 1",
-			"options": { "cwd": "{projectRoot}" }
+			"options": {
+				"cwd": "{projectRoot}"
+			}
 		},
 		"db:validate": {
 			"command": "mise exec -- atlas migrate validate --env local",
-			"options": { "cwd": "{projectRoot}" }
+			"options": {
+				"cwd": "{projectRoot}"
+			}
 		},
 		"test": {
 			"dependsOn": ["db:generate", "^generate"]
 		},
 		"lint": {
 			"dependsOn": ["db:generate", "^generate"]
+		},
+		"build": {
+			"dependsOn": ["db:generate", "^generate"],
+			"inputs": ["default", "^default"],
+			"outputs": ["{projectRoot}/dist"],
+			"options": {
+				"main": "./cmd/notification",
+				"outputPath": "dist/notification",
+				"env": {
+					"CGO_ENABLED": "0"
+				}
+			}
+		},
+		"serve": {
+			"dependsOn": ["db:generate", "^generate"],
+			"options": {
+				"main": "./cmd/notification"
+			}
 		}
 	}
 }
