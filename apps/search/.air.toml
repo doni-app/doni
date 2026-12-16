@@ -1,0 +1,16 @@
+# Recompila e reinicia o search quando o código muda: o estágio dev do
+# Dockerfile (ADR 0082). Roda na raiz do repositório, para ver o kit e os
+# contratos gerados também:  air -c apps/search/.air.toml
+root = "."
+tmp_dir = "apps/search/tmp"
+
+[build]
+  # De dentro do serviço: a imagem não tem o go.work (GOWORK=off, como no build).
+  cmd = "cd apps/search && go build -o tmp/search ./cmd/search"
+  entrypoint = ["apps/search/tmp/search"]
+  include_dir = ["apps/search", "libs/service-kit-go", "libs/contracts/gen/go"]
+  include_ext = ["go"]
+  exclude_dir = ["apps/search/tmp"]
+  exclude_regex = ["_test\\.go$"]
+  # O Tilt sincroniza vários arquivos de uma vez; espera eles chegarem.
+  delay = 500
