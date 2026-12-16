@@ -182,6 +182,12 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | ------------------------------------ | ----------------------------------------------------------- | ---------- |
 | [0096](0096-paginacao-por-cursor.md) | Listas paginadas por cursor, com `page_size` e `page_token` | 2026-12-15 |
 
+## Ambiente local no cluster (6.6)
+
+| Nº                                                            | Decisão                                                        | Data       |
+| ------------------------------------------------------------- | -------------------------------------------------------------- | ---------- |
+| [0097](0097-um-chart-para-os-servicos-e-migracoes-num-job.md) | Um chart Helm para todos os serviços, com as migrações num Job | 2026-12-16 |
+
 ## Guias das linguagens
 
 A escolha de bibliotecas e ferramentas de cada linguagem fica num guia, e não em ADRs:

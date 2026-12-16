@@ -28,6 +28,8 @@ Escolhida: **SQL primeiro**: Drizzle (TS), sqlc (Go), SQLx (Rust) e Ecto (Elixir
 
 ## Mais informações
 
+- **Edição (2026-12-16):** no cluster, as migrações rodam num Job com o estágio `migrate` do Dockerfile de cada serviço ([0097](0097-um-chart-para-os-servicos-e-migracoes-num-job.md)). Atlas Community atualizado para a 1.4.4.
+
 - **Edição (2026-12-15):** usamos o **Atlas Community** (Apache 2.0), instalado pelo mise. A versão oficial tem licença fechada, e o lint dela é pago depois de 30 dias de teste. A Community faz `migrate diff`, `apply`, `lint` (avisa de mudança destrutiva), `validate` e `hash`.
 - A Community não lê o esquema do Drizzle direto (`external_schema`). No TS, o `drizzle-kit export` grava `tmp/schema.sql` (fora do git) e o Atlas lê esse arquivo. Os targets do Nx fazem as duas coisas: `nx run identity:db:diff --name=<o_que_mudou>`.
 - Também ficam de fora da Community: o operator do Kubernetes, o `migrate down`, views, triggers e functions, e as regras de lint específicas do Postgres. No cluster, as migrações rodam num Job com a imagem `arigaio/atlas:<versão>-community` (decidido no ambiente local, passo 6.6). Se faltar lint do Postgres, o Squawk (Apache 2.0) é a opção.

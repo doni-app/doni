@@ -7,7 +7,7 @@
  *
  * ```ts
  * const auth = authInterceptor({
- *   issuer: config.AUTH_ISSUER,           // https://auth.doni.local
+ *   issuer: config.AUTH_ISSUER,           // http://auth.doni.localhost no ambiente local
  *   audience: config.AUTH_AUDIENCE,       // id do projeto no Zitadel
  *   publicProcedures: ["/grpc.health.v1.Health/Check"],
  * });

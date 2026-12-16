@@ -47,11 +47,26 @@ pnpm exec nx run <nome>:db:diff --name=init
 
 Ela tem só a tabela do kit (`outbox`; no Go, `inbox` se o serviço só consome).
 
-## 3. Confira e faça commit
+## 3. No cluster local
+
+- `infra/postgres/Tiltfile`: acrescente o nome em `SERVICES` (cria o database, o usuário e o Secret `pg-<nome>`).
+- `Tiltfile` na raiz: acrescente o nome nos perfis em que ele entra (pelo menos `tudo`).
+- `apps/<nome>/deploy/values.yaml`, os valores do chart dos serviços (ADR 0097):
+
+  ```yaml
+  # O <nome> no chart dos serviços (infra/charts/service).
+  name: <nome>
+  routes: [] # os Services públicos do Connect, quando houver RPC
+  ```
+
+O Dockerfile copiado já tem o estágio `migrate`. Suba só ele com `mise run dev --only <nome>`.
+
+## 4. Confira e faça commit
 
 ```
 pnpm exec nx run-many -t lint typecheck test build db:lint db:validate -p <nome>
 docker build -f apps/<nome>/Dockerfile --target prod -t doni/<nome> .
+docker build -f apps/<nome>/Dockerfile --target migrate -t doni/<nome>-migrate .
 ```
 
 O teste do esqueleto sobe o serviço com o Postgres das migrações e confere `/livez`, `/readyz` e a tabela do kit. Um commit: `feat(<nome>): add the service skeleton`. O escopo do commitlint é o nome do projeto Nx, que passa a existir com a pasta.
@@ -60,6 +75,6 @@ O teste do esqueleto sobe o serviço com o Postgres das migrações e confere `/
 
 O primeiro caso de uso segue `add-use-case-go` ou `add-use-case-ts`. Algumas peças só entram na primeira vez:
 
-- **Primeiro RPC:** o contrato em `libs/contracts/proto/doni/<nome>/v1/` (skill `add-rpc`) e o handler no `Register` (Go) ou no `routes` (TS), que hoje estão vazios.
+- **Primeiro RPC:** o contrato em `libs/contracts/proto/doni/<nome>/v1/` (skill `add-rpc`) e o handler no `Register` (Go) ou no `routes` (TS), que hoje estão vazios, e o Service público em `routes` no `deploy/values.yaml`, para a borda expor.
 - **Primeira consulta SQL em Go:** `sqlc.yaml`, `internal/infrastructure/postgres/queries/`, o target `db:generate` (e `dependsOn: ["db:generate", "^generate"]` no `test`, `lint`, `build` e `serve`), o `sqlc` no Dockerfile e o `pre_cmd` no `.air.toml`. Copie do `apps/notification`.
 - **Primeiro evento consumido (Go):** skill `add-event-consumer`.

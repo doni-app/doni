@@ -5,7 +5,7 @@
 // públicas (JWKS) do Zitadel em cache.
 //
 //	interceptor, err := auth.NewServerInterceptor(ctx, auth.Options{
-//		Issuer:           cfg.AuthIssuer,   // https://auth.doni.local
+//		Issuer:           cfg.AuthIssuer,   // http://auth.doni.localhost no ambiente local
 //		Audience:         cfg.AuthAudience, // id do projeto no Zitadel
 //		PublicProcedures: []string{"/doni.campaign.v1.CampaignService/ListCampaigns"},
 //	})

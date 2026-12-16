@@ -32,3 +32,14 @@ Contas do ambiente local:
 
 - Bom: a configuração do Zitadel local e a de produção vêm do mesmo código.
 - Regra: as contas só são criadas contra o cluster `kind-doni`. Contra qualquer outro, o comando recusa e explica.
+
+## Mais informações
+
+- **Edição (2026-12-16), passo 6.6:**
+  - O módulo fica em `infra/zitadel/tofu/module`; a raiz do ambiente local, em `infra/zitadel/tofu/local`, roda pelo Tilt.
+  - O estado do OpenTofu local fica num Secret dentro do kind e some com o `--reset`, junto com o Zitadel ([0085](0085-dados-locais-dentro-do-kind.md)).
+  - A trava das contas locais: o plano falha se o domínio do Zitadel não terminar em `.localhost`.
+  - O OpenTofu escreve o ConfigMap `auth` (`AUTH_ISSUER`, `AUTH_AUDIENCE` = id do projeto) que os serviços leem, e o `zitadel-apps` com os ids dos clientes da web e do app.
+  - O access token sai em JWT, para os serviços conferirem sem chamar o Zitadel.
+  - Um usuário de máquina `seed`, com o papel de cliente de login, entra como as contas locais sem navegador, para o seed ([0086](0086-seeds-pelos-rpcs.md)).
+  - O vínculo das contas de entidade e os papéis além de `admin` vêm no M1, com o organization e o OpenFGA.

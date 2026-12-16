@@ -54,4 +54,12 @@ A web e o app rodam fora do cluster, no computador, como recursos locais do Tilt
 
 ## Mais informações
 
+- **Edição (2026-12-16), passo 6.6:**
+  - Endereços: `http://auth.doni.localhost` (Zitadel), `http://api.doni.localhost` (serviços) e `http://grafana.doni.localhost`, na porta 80 do computador (só para ele, `127.0.0.1`). O navegador trata `*.localhost` como seguro, então as passkeys funcionam sem TLS. Dentro do cluster, o CoreDNS aponta `*.doni.localhost` para o Envoy.
+  - Atenção: o curl e o Envoy tratam `*.localhost` como a própria máquina e não perguntam ao DNS. O Envoy busca as chaves do Zitadel direto no Service dele; para testar de dentro de um pod, use `wget`.
+  - As imagens vão para um registro local (`localhost:5001`, container `doni-registry`), fora do cluster: sobrevive ao `--reset`.
+  - `mise run dev:stop` para o container do kind. O `tilt down` não apaga o que tem dados (anotação `tilt.dev/down-policy: keep`).
+  - As flags `--seed`, `--web` e `--app` entram quando o seed, a web e o app existirem.
+  - O perfil `infra` sem Kafka, mais o identity, usou 4,3 GB de RAM.
+
 - O consumo de RAM de cada perfil é medido quando o ambiente estiver montado. Com tudo ligado, uns 16 GB ([0027](0027-tilt-e-kind-no-ambiente-local.md)).
