@@ -39,6 +39,7 @@ Se o caso de uso precisa de um RPC novo, faça primeiro a skill `add-rpc`. Se mu
 ## 4. Infraestrutura (`internal/infrastructure/postgres/`)
 
 - Consulta nova em `queries/<tabela>.sql`, com o comentário `-- name: X :one|:many|:exec|:execrows` do sqlc. Rode `pnpm exec nx run <serviço>:db:generate`.
+- Se é a primeira consulta do serviço (um esqueleto ainda sem `sqlc.yaml`), traga do `apps/notification` o `sqlc.yaml`, o target `db:generate` e o `sqlc` do Dockerfile e do `.air.toml` (skill `add-service`, "Depois do esqueleto").
 - O adaptador implementa a porta: `<coisa>_repository.go` ou `<coisa>_reader.go`. Pega a conexão com `pgkit.Conn(ctx, pool)` (transação do `ctx`, se houver).
 - Se o `Save` grava mais de uma linha (agregado + outbox), use o `Transactor.Do`. Evento de integração nunca leva dado pessoal (ADR 0049).
 - Regra de unicidade: prefira `ON CONFLICT DO NOTHING` e devolva o erro do domínio quando nenhuma linha entrou. Um erro de chave única aborta a transação de quem chamou (a inbox, por exemplo).

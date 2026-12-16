@@ -31,6 +31,7 @@ Quem publica não muda nada: o evento sai pela outbox (ADR 0020). Se o evento ai
 
 ## 4. Ligação (`internal/app/app.go`)
 
+- Se é o primeiro consumidor do serviço (um esqueleto), traga do `apps/notification`: `KAFKA_BROKERS` na `Config`, o `consumer.New`, o `events.Check()` no health, as duas goroutines (consumidor e servidor) no `Run`, e a `inbox.sql` do kit no `db:schema`, seguida de `db:diff --name=add_inbox`.
 - Ponha o tópico em `consumer.Options.Topics` e o caso de uso em `kafka.Handlers(kafka.UseCases{…})`. Um consumidor por serviço, com o nome do serviço como grupo.
 - Tópico novo também entra no `Overrides` (os testes usam um tópico por teste).
 
