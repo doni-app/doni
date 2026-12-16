@@ -11,12 +11,20 @@ golangci-lint = "2.16.0"
 gofumpt = "0.12.0"
 # Gera o código Go das consultas SQL (ADR 0022). Binário, porque compila C (o parser do Postgres).
 sqlc = "1.31.1"
+# Ambiente local (ADR 0027, 0084): cluster kind, Tilt e o Helm para instalar os operadores.
+# O kubectl acompanha a versão do Kubernetes do kind (kindest/node v1.37.0).
+kind = "0.33.0"
+kubectl = "1.37.4"
+tilt = "0.38.0"
+helm = "4.3.3"
+# Configura o Zitadel (ADR 0087) e, depois, a nuvem (ADR 0030).
+opentofu = "1.13.11"
 
 # Atlas Community (Apache 2.0), para as migrações de todos os serviços (ADR 0022).
 # O registro do mise aponta para um endereço que não tem a versão Community
 # fixada, então o download é direto do servidor da Ariga.
 [tools."http:atlas-community"]
-version = "1.4.0"
+version = "1.4.4"
 bin = "atlas"
 
 [tools."http:atlas-community".platforms]

@@ -16,7 +16,7 @@ A coluna "Versão" é a da decisão. Depois que o código existe, vale o que est
 | Injeção             | por token, sem `emitDecoratorMetadata`          | —                       | metadata de tipos                                                       |
 | Build               | `tsc` + `pnpm deploy --prod`                    | —                       | tsdown/esbuild, `nest build` com SWC                                    |
 | Banco               | `pg` + Drizzle 1.0                              | 8.23.1 / 1.0.0-rc.6     | postgres.js, Drizzle 0.45                                               |
-| Migrações           | Atlas Community + `drizzle-kit export`          | 1.4.0 / 1.0.0-rc.6      | `drizzle-kit migrate`, Atlas oficial (licença fechada)                  |
+| Migrações           | Atlas Community + `drizzle-kit export`          | 1.4.4 / 1.0.0-rc.6      | `drizzle-kit migrate`, Atlas oficial (licença fechada)                  |
 | Kafka               | `@platformatic/kafka`                           | 2.21.0                  | `@confluentinc/kafka-javascript`, `kafkajs`                             |
 | Logs                | pino + `nestjs-pino`                            | 10.4.0 / 5.3.2          | logger do Nest em JSON                                                  |
 | Configuração        | Zod 4                                           | 4.6.7                   | Valibot, à mão                                                          |
