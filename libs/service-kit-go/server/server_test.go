@@ -2,20 +2,16 @@ package server_test
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/rsa"
 	"encoding/json"
 	"errors"
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
-	"time"
 
-	"connectrpc.com/connect"
-	"github.com/lestrrat-go/jwx/v3/jwa"
-	"github.com/lestrrat-go/jwx/v3/jwk"
-	"github.com/lestrrat-go/jwx/v3/jwt"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.opentelemetry.io/otel"
@@ -27,6 +23,7 @@ import (
 	"github.com/doni-app/doni/libs/service-kit-go/auth"
 	"github.com/doni-app/doni/libs/service-kit-go/domainerr"
 	"github.com/doni-app/doni/libs/service-kit-go/health"
+	"github.com/doni-app/doni/libs/service-kit-go/kittest"
 	"github.com/doni-app/doni/libs/service-kit-go/server"
 )
 
@@ -37,7 +34,7 @@ type identity struct {
 	identityv1connect.UnimplementedIdentityServiceHandler
 }
 
-func (identity) GetMe(ctx context.Context, _ *connect.Request[identityv1.GetMeRequest]) (*connect.Response[identityv1.GetMeResponse], error) {
+func (identity) GetMe(ctx context.Context, _ *identityv1.GetMeRequest) (*identityv1.GetMeResponse, error) {
 	user, err := auth.CurrentUser(ctx)
 	if err != nil {
 		return nil, err
@@ -48,54 +45,49 @@ func (identity) GetMe(ctx context.Context, _ *connect.Request[identityv1.GetMeRe
 	case "500":
 		return nil, errors.New(`select from profiles where email = 'ana@x.com': connection reset`)
 	}
-	return connect.NewResponse(&identityv1.GetMeResponse{
+	return &identityv1.GetMeResponse{
 		Profile: &identityv1.Profile{UserId: user.ID.String(), DisplayName: "Ana"},
-	}), nil
+	}, nil
 }
 
-func (identity) UpdateProfile(context.Context, *connect.Request[identityv1.UpdateProfileRequest]) (*connect.Response[identityv1.UpdateProfileResponse], error) {
-	return connect.NewResponse(&identityv1.UpdateProfileResponse{}), nil
+func (identity) UpdateProfile(context.Context, *identityv1.UpdateProfileRequest) (*identityv1.UpdateProfileResponse, error) {
+	return &identityv1.UpdateProfileResponse{}, nil
 }
 
 type fixture struct {
-	url   string
-	key   jwk.Key
-	spans *tracetest.SpanRecorder
-	stop  func() error
+	url    string
+	srv    *server.Server
+	issuer *kittest.Issuer
+	spans  *tracetest.SpanRecorder
+	stop   func() error
 }
 
-func start(t *testing.T) *fixture {
+func start(t *testing.T, edit ...func(*server.Options)) *fixture {
 	t.Helper()
 	spans := tracetest.NewSpanRecorder()
 	otel.SetTracerProvider(sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(spans)))
-
-	raw, err := rsa.GenerateKey(rand.Reader, 2048)
-	require.NoError(t, err)
-	private, err := jwk.Import(raw)
-	require.NoError(t, err)
-	require.NoError(t, private.Set(jwk.KeyIDKey, "k1"))
-	require.NoError(t, private.Set(jwk.AlgorithmKey, jwa.RS256()))
-	public, err := private.PublicKey()
-	require.NoError(t, err)
-	keys := jwk.NewSet()
-	require.NoError(t, keys.AddKey(public))
+	issuer := kittest.NewIssuer(t)
 
 	ctx, cancel := context.WithCancel(context.Background())
-	srv, err := server.New(ctx, server.Options{
+	opts := server.Options{
 		Service: "identity",
-		Auth:    auth.Options{Issuer: "https://auth.doni.local", Audience: "doni", Keys: keys},
+		Auth:    issuer.AuthOptions(),
 		Health:  health.New(health.Options{}).Add("postgres", func(context.Context) error { return nil }),
-		Register: func(mux *http.ServeMux, opts connect.HandlerOption) {
-			mux.Handle(identityv1connect.NewIdentityServiceHandler(identity{}, opts))
+		Register: func(rpc *connect.Server) {
+			identityv1connect.RegisterIdentityServiceHandler(rpc, identity{})
 		},
-	})
+	}
+	for _, e := range edit {
+		e(&opts)
+	}
+	srv, err := server.New(ctx, opts)
 	require.NoError(t, err)
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	done := make(chan error, 1)
 	go func() { done <- srv.Serve(ctx, listener) }()
 
-	f := &fixture{url: "http://" + listener.Addr().String(), key: private, spans: spans}
+	f := &fixture{url: "http://" + listener.Addr().String(), srv: srv, issuer: issuer, spans: spans}
 	var once sync.Once
 	var stopErr error
 	f.stop = func() error {
@@ -106,33 +98,34 @@ func start(t *testing.T) *fixture {
 	return f
 }
 
-func (f *fixture) token(t *testing.T, sub string) string {
-	t.Helper()
-	tok, err := jwt.NewBuilder().Issuer("https://auth.doni.local").Audience([]string{"doni"}).
-		Subject(sub).Expiration(time.Now().Add(time.Hour)).Build()
-	require.NoError(t, err)
-	signed, err := jwt.Sign(tok, jwt.WithKey(jwa.RS256(), f.key))
-	require.NoError(t, err)
-	return string(signed)
+// client fala com o servidor por HTTP, com as opções de transporte dadas.
+func (f *fixture) client(httpClient connecthttp.HTTPClient, opts ...connecthttp.Option) identityv1connect.IdentityServiceClient {
+	return identityv1connect.NewIdentityServiceClient(connect.NewClient(connecthttp.NewTransport(httpClient, f.url, opts...)))
 }
 
-func getMe(t *testing.T, client identityv1connect.IdentityServiceClient, token string) (*connect.Response[identityv1.GetMeResponse], error) {
+// as devolve um ctx com o token de sub (ou sem token, se sub for "").
+func (f *fixture) as(t *testing.T, sub string) context.Context {
 	t.Helper()
-	req := connect.NewRequest(&identityv1.GetMeRequest{})
-	if token != "" {
-		req.Header().Set("Authorization", "Bearer "+token)
+	if sub == "" {
+		return context.Background()
 	}
-	return client.GetMe(context.Background(), req)
+	return kittest.WithToken(context.Background(), f.issuer.Token(t, sub))
+}
+
+func connectErr(t *testing.T, err error) *connect.Error {
+	t.Helper()
+	ce, ok := errors.AsType[*connect.Error](err)
+	require.True(t, ok, "esperava um *connect.Error, veio %v", err)
+	return ce
 }
 
 func TestServer_AnswersConnectWithTheUserFromTheToken(t *testing.T) {
 	f := start(t)
-	client := identityv1connect.NewIdentityServiceClient(http.DefaultClient, f.url)
 
-	res, err := getMe(t, client, f.token(t, "0193"))
+	res, err := f.client(http.DefaultClient).GetMe(f.as(t, "0193"), &identityv1.GetMeRequest{})
 
 	require.NoError(t, err)
-	assert.Equal(t, "0193", res.Msg.GetProfile().GetUserId())
+	assert.Equal(t, "0193", res.GetProfile().GetUserId())
 }
 
 func TestServer_AnswersGRPCOverHTTP2WithoutTLS(t *testing.T) {
@@ -140,40 +133,94 @@ func TestServer_AnswersGRPCOverHTTP2WithoutTLS(t *testing.T) {
 	protocols := new(http.Protocols)
 	protocols.SetUnencryptedHTTP2(true)
 	h2c := &http.Client{Transport: &http.Transport{Protocols: protocols}}
-	client := identityv1connect.NewIdentityServiceClient(h2c, f.url, connect.WithGRPC())
 
-	res, err := getMe(t, client, f.token(t, "0193"))
+	res, err := f.client(h2c, connecthttp.WithGRPC()).GetMe(f.as(t, "0193"), &identityv1.GetMeRequest{})
 
 	require.NoError(t, err)
-	assert.Equal(t, "0193", res.Msg.GetProfile().GetUserId())
+	assert.Equal(t, "0193", res.GetProfile().GetUserId())
 }
 
 func TestServer_TranslatesErrorsThroughTheInterceptors(t *testing.T) {
 	f := start(t)
-	client := identityv1connect.NewIdentityServiceClient(http.DefaultClient, f.url)
+	client := f.client(http.DefaultClient)
 
-	_, err := getMe(t, client, "")
+	_, err := client.GetMe(f.as(t, ""), &identityv1.GetMeRequest{})
 	assert.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
 
-	_, err = getMe(t, client, f.token(t, "404"))
+	_, err = client.GetMe(f.as(t, "404"), &identityv1.GetMeRequest{})
 	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
-	assert.Contains(t, err.Error(), "PROFILE_NOT_FOUND")
+	assert.Equal(t, "PROFILE_NOT_FOUND", connectErr(t, err).Message())
 
-	_, err = getMe(t, client, f.token(t, "500"))
+	_, err = client.GetMe(f.as(t, "500"), &identityv1.GetMeRequest{})
 	assert.Equal(t, connect.CodeInternal, connect.CodeOf(err))
+	assert.Equal(t, "internal error", connectErr(t, err).Message())
 	assert.NotContains(t, err.Error(), "ana@x.com")
+}
+
+func TestServer_RejectsMissingTokenBeforeReadingTheBody(t *testing.T) {
+	f := start(t)
+
+	// Um corpo que nem é JSON: sem token, a resposta é unauthenticated, não
+	// um erro de decodificação. O auth roda antes de o corpo ser lido.
+	res, err := http.Post(f.url+identityv1connect.IdentityServiceGetMeProcedure, "application/json", strings.NewReader("{not json"))
+	require.NoError(t, err)
+	defer func() { _ = res.Body.Close() }()
+	var body map[string]any
+	require.NoError(t, json.NewDecoder(res.Body).Decode(&body))
+
+	assert.Equal(t, http.StatusUnauthorized, res.StatusCode)
+	assert.Equal(t, "unauthenticated", body["code"])
 }
 
 func TestServer_ValidatesWithProtovalidateInPortuguese(t *testing.T) {
 	f := start(t)
-	client := identityv1connect.NewIdentityServiceClient(http.DefaultClient, f.url)
-	req := connect.NewRequest(&identityv1.UpdateProfileRequest{DisplayName: "A"})
-	req.Header().Set("Authorization", "Bearer "+f.token(t, "0193"))
 
-	_, err := client.UpdateProfile(context.Background(), req)
+	_, err := f.client(http.DefaultClient).UpdateProfile(f.as(t, "0193"), &identityv1.UpdateProfileRequest{DisplayName: "A"})
 
 	assert.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
 	assert.Contains(t, err.Error(), "O nome precisa ter entre 2 e 80 letras.")
+}
+
+func TestServer_LimitsMessagesTo4MiBByDefault(t *testing.T) {
+	f := start(t)
+	huge := &identityv1.UpdateProfileRequest{DisplayName: strings.Repeat("a", 5<<20)}
+
+	_, err := f.client(http.DefaultClient).UpdateProfile(f.as(t, "0193"), huge)
+
+	assert.Equal(t, connect.CodeResourceExhausted, connect.CodeOf(err))
+}
+
+func TestServer_ReadMaxBytesChangesTheLimit(t *testing.T) {
+	f := start(t, func(o *server.Options) { o.ReadMaxBytes = 1024 })
+	big := &identityv1.UpdateProfileRequest{DisplayName: strings.Repeat("a", 2048)}
+
+	_, err := f.client(http.DefaultClient).UpdateProfile(f.as(t, "0193"), big)
+
+	assert.Equal(t, connect.CodeResourceExhausted, connect.CodeOf(err))
+}
+
+func TestServer_RejectsNegativeReadMaxBytes(t *testing.T) {
+	_, err := server.New(context.Background(), server.Options{ReadMaxBytes: -1, Register: func(*connect.Server) {}})
+
+	require.Error(t, err)
+}
+
+func TestServer_ClientCallsWithoutNetworkThroughTheSameInterceptors(t *testing.T) {
+	f := start(t)
+	client := identityv1connect.NewIdentityServiceClient(f.srv.Client())
+
+	res, err := client.GetMe(f.as(t, "0193"), &identityv1.GetMeRequest{})
+	require.NoError(t, err)
+	assert.Equal(t, "0193", res.GetProfile().GetUserId())
+
+	_, err = client.GetMe(f.as(t, ""), &identityv1.GetMeRequest{})
+	assert.Equal(t, connect.CodeUnauthenticated, connect.CodeOf(err))
+
+	_, err = client.GetMe(f.as(t, "404"), &identityv1.GetMeRequest{})
+	assert.Equal(t, "PROFILE_NOT_FOUND", connectErr(t, err).Message())
+
+	_, err = client.UpdateProfile(f.as(t, "0193"), &identityv1.UpdateProfileRequest{DisplayName: "A"})
+	assert.Equal(t, connect.CodeInvalidArgument, connect.CodeOf(err))
 }
 
 func TestServer_ServesHealthChecksWithoutToken(t *testing.T) {
@@ -192,12 +239,11 @@ func TestServer_ServesHealthChecksWithoutToken(t *testing.T) {
 
 func TestServer_CreatesOneSpanPerRPCAndNoneForHealth(t *testing.T) {
 	f := start(t)
-	client := identityv1connect.NewIdentityServiceClient(http.DefaultClient, f.url)
 	res, err := http.Get(f.url + "/livez")
 	require.NoError(t, err)
 	_ = res.Body.Close()
 
-	_, err = getMe(t, client, f.token(t, "0193"))
+	_, err = f.client(http.DefaultClient).GetMe(f.as(t, "0193"), &identityv1.GetMeRequest{})
 	require.NoError(t, err)
 
 	var names []string

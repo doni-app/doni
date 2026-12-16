@@ -11,7 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectinprocess"
 	"github.com/lestrrat-go/jwx/v3/jwa"
 	"github.com/lestrrat-go/jwx/v3/jwk"
 	"github.com/lestrrat-go/jwx/v3/jwt"
@@ -64,31 +65,35 @@ func (s signer) token(t *testing.T, edit func(*jwt.Builder) *jwt.Builder) string
 	return string(signed)
 }
 
-// call roda o interceptor e devolve o usuário que o handler viu.
-func call(t *testing.T, i connect.Interceptor, proc, header string) (auth.User, bool, error) {
+// call roda o interceptor num servidor sem rede e devolve o usuário que o
+// handler viu.
+func call(t *testing.T, i connect.ServerInterceptor, proc, header string) (auth.User, bool, error) {
 	t.Helper()
 	var user auth.User
 	var found bool
-	server := httptest.NewServer(connect.NewUnaryHandler(proc,
-		func(ctx context.Context, _ *connect.Request[emptypb.Empty]) (*connect.Response[emptypb.Empty], error) {
-			user, found = auth.MaybeCurrentUser(ctx)
-			return connect.NewResponse(&emptypb.Empty{}), nil
-		}, connect.WithInterceptors(i)))
-	defer server.Close()
-	client := connect.NewClient[emptypb.Empty, emptypb.Empty](server.Client(), server.URL+proc)
-	req := connect.NewRequest(&emptypb.Empty{})
+	spec := connect.Spec{Procedure: proc, StreamType: connect.StreamTypeUnary}
+	server := connect.NewServer(i)
+	server.Register(connect.Method{Spec: spec, Handler: func(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+		if err := stream.Receive(&emptypb.Empty{}); err != nil {
+			return err
+		}
+		user, found = auth.MaybeCurrentUser(ctx)
+		return stream.Send(&emptypb.Empty{})
+	}})
+	client := connect.NewClient(connectinprocess.New(server))
+	ctx, info := connect.NewClientContext(context.Background())
 	if header != "" {
-		req.Header().Set("Authorization", header)
+		info.RequestHeader().Set("Authorization", header)
 	}
-	_, err := client.CallUnary(context.Background(), req)
+	err := client.CallUnary(ctx, spec, &emptypb.Empty{}, &emptypb.Empty{})
 	return user, found, err
 }
 
 func codeOf(err error) connect.Code { return connect.CodeOf(err) }
 
-func withKeys(t *testing.T, s signer) connect.Interceptor {
+func withKeys(t *testing.T, s signer) connect.ServerInterceptor {
 	t.Helper()
-	i, err := auth.NewInterceptor(context.Background(), auth.Options{
+	i, err := auth.NewServerInterceptor(context.Background(), auth.Options{
 		Issuer: issuer, Audience: audience, Keys: s.public, PublicProcedures: []string{public},
 	})
 	require.NoError(t, err)
@@ -173,11 +178,11 @@ func newJWKSServer(t *testing.T) *jwksServer {
 	return s
 }
 
-func remote(t *testing.T, server *jwksServer) connect.Interceptor {
+func remote(t *testing.T, server *jwksServer) connect.ServerInterceptor {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
-	i, err := auth.NewInterceptor(ctx, auth.Options{Issuer: issuer, Audience: audience, JWKSURL: server.URL + "/oauth/v2/keys"})
+	i, err := auth.NewServerInterceptor(ctx, auth.Options{Issuer: issuer, Audience: audience, JWKSURL: server.URL + "/oauth/v2/keys"})
 	require.NoError(t, err)
 	return i
 }

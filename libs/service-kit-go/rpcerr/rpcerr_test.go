@@ -8,10 +8,9 @@ import (
 	"log/slog"
 	"testing"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/doni-app/doni/libs/service-kit-go/domainerr"
 	"github.com/doni-app/doni/libs/service-kit-go/rpcerr"
@@ -23,22 +22,26 @@ var (
 	errNotOrganizer     = domainerr.PermissionDenied("NOT_ORGANIZER")
 )
 
+var spec = connect.Spec{Procedure: "/doni.campaign.v1.CampaignService/PublishCampaign"}
+
+// run passa pelo interceptor um handler que devolve o erro dado.
+func run(logger *slog.Logger, returned error) error {
+	next := func(context.Context, connect.Spec, connect.ServerStream) error { return returned }
+	return rpcerr.ServerInterceptor(logger)(next)(context.Background(), spec, nil)
+}
+
 func call(t *testing.T, returned error) (*connect.Error, string) {
 	t.Helper()
 	logs := &bytes.Buffer{}
-	interceptor := rpcerr.ErrorInterceptor(slog.New(slog.NewJSONHandler(logs, nil)))
-	next := connect.UnaryFunc(func(context.Context, connect.AnyRequest) (connect.AnyResponse, error) {
-		return nil, returned
-	})
 
-	_, err := interceptor.WrapUnary(next)(context.Background(), connect.NewRequest(&emptypb.Empty{}))
+	err := run(slog.New(slog.NewJSONHandler(logs, nil)), returned)
 
-	ce := new(connect.Error)
-	require.ErrorAs(t, err, &ce)
+	ce, ok := errors.AsType[*connect.Error](err)
+	require.True(t, ok, "esperava um *connect.Error, veio %v", err)
 	return ce, logs.String()
 }
 
-func TestErrorInterceptor_DomainErrorsBecomeTheirCodeWithTheStableMessage(t *testing.T) {
+func TestServerInterceptor_DomainErrorsBecomeTheirCodeWithTheStableMessage(t *testing.T) {
 	cases := []struct {
 		err      error
 		sentinel error
@@ -59,22 +62,33 @@ func TestErrorInterceptor_DomainErrorsBecomeTheirCodeWithTheStableMessage(t *tes
 	}
 }
 
-func TestErrorInterceptor_UnexpectedErrorBecomesInternalWithoutDetails(t *testing.T) {
+func TestServerInterceptor_UnexpectedErrorBecomesInternalWithoutDetails(t *testing.T) {
 	ce, logs := call(t, errors.New(`insert into profiles: email "ana@x.com" duplicated`))
+
+	assert.Equal(t, connect.CodeInternal, ce.Code())
+	assert.Equal(t, "internal error", ce.Message())
+	assert.Contains(t, logs, "unexpected error in RPC")
+	assert.Contains(t, logs, spec.Procedure)
+}
+
+func TestServerInterceptor_KeepsLocalConnectErrors(t *testing.T) {
+	ce, _ := call(t, connect.NewError(connect.CodeUnauthenticated, "missing token"))
+
+	assert.Equal(t, connect.CodeUnauthenticated, ce.Code())
+	assert.Equal(t, "missing token", ce.Message())
+}
+
+func TestServerInterceptor_ErrorsFromAnotherServiceBecomeInternal(t *testing.T) {
+	remote := connect.NewError(connect.CodeNotFound, "PROFILE_NOT_FOUND").WithRemote()
+
+	ce, logs := call(t, fmt.Errorf("get organizer: %w", remote))
 
 	assert.Equal(t, connect.CodeInternal, ce.Code())
 	assert.Equal(t, "internal error", ce.Message())
 	assert.Contains(t, logs, "unexpected error in RPC")
 }
 
-func TestErrorInterceptor_KeepsConnectErrors(t *testing.T) {
-	ce, _ := call(t, connect.NewError(connect.CodeUnauthenticated, errors.New("missing token")))
-
-	assert.Equal(t, connect.CodeUnauthenticated, ce.Code())
-	assert.Equal(t, "missing token", ce.Message())
-}
-
-func TestErrorInterceptor_ContextErrorsKeepTheirMeaning(t *testing.T) {
+func TestServerInterceptor_ContextErrorsKeepTheirMeaning(t *testing.T) {
 	ce, logs := call(t, fmt.Errorf("query: %w", context.Canceled))
 	assert.Equal(t, connect.CodeCanceled, ce.Code())
 	assert.Empty(t, logs)
@@ -83,15 +97,6 @@ func TestErrorInterceptor_ContextErrorsKeepTheirMeaning(t *testing.T) {
 	assert.Equal(t, connect.CodeDeadlineExceeded, ce.Code())
 }
 
-func TestErrorInterceptor_PassesSuccessThrough(t *testing.T) {
-	interceptor := rpcerr.ErrorInterceptor(nil)
-	want := connect.NewResponse(&emptypb.Empty{})
-	next := connect.UnaryFunc(func(context.Context, connect.AnyRequest) (connect.AnyResponse, error) {
-		return want, nil
-	})
-
-	got, err := interceptor.WrapUnary(next)(context.Background(), connect.NewRequest(&emptypb.Empty{}))
-
-	require.NoError(t, err)
-	assert.Same(t, want, got)
+func TestServerInterceptor_PassesSuccessThrough(t *testing.T) {
+	require.NoError(t, run(nil, nil))
 }

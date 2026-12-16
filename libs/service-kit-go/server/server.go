@@ -8,16 +8,26 @@
 //		Logger:  logger,
 //		Auth:    auth.Options{Issuer: cfg.AuthIssuer, Audience: cfg.AuthAudience},
 //		Health:  health.New(health.Options{}).Add("postgres", postgres.Check(pool)),
-//		Register: func(mux *http.ServeMux, opts connect.HandlerOption) {
-//			mux.Handle(notificationv1connect.NewNotificationServiceHandler(handler, opts))
+//		Register: func(rpc *connect.Server) {
+//			notificationv1connect.RegisterNotificationServiceHandler(rpc, handler)
 //		},
 //	})
 //	return srv.Run(ctx) // ctx de signal.NotifyContext(…, SIGTERM)
+//
+// Por dentro, os handlers ficam num connect.Server (connect-go v2), que é
+// montado no mux HTTP ao lado dos health checks:
+//
+//	http.ServeMux ─┬─ /livez, /readyz
+//	               └─ connecthttp.Mount ──▶ connect.Server ──▶ handlers
+//	                  (Connect, gRPC, gRPC-Web; até 4 MiB por mensagem)
 //
 // Cada RPC passa pelos interceptors nesta ordem:
 //
 //	otelconnect ──▶ rpcerr ──▶ auth ──▶ protovalidate ──▶ handler
 //	(span do RPC)  (erro→código) (JWT)   (invalid_argument)
+//
+// Nos testes, Client devolve um cliente sem rede que passa pelos mesmos
+// interceptors (connectinprocess).
 package server
 
 import (
@@ -30,7 +40,9 @@ import (
 	"strconv"
 	"time"
 
-	"connectrpc.com/connect"
+	"connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+	"connectrpc.com/connect/v2/connectinprocess"
 	"connectrpc.com/otelconnect"
 	"connectrpc.com/validate"
 
@@ -50,8 +62,13 @@ type Options struct {
 	Auth   auth.Options
 	// Health padrão: sem verificações.
 	Health *health.Health
-	// Register põe os handlers no mux. Passe opts a cada handler gerado.
-	Register func(mux *http.ServeMux, opts connect.HandlerOption)
+	// Register põe os handlers gerados no servidor
+	// (xv1connect.RegisterXServiceHandler(rpc, handler)).
+	Register func(rpc *connect.Server)
+	// ReadMaxBytes é o tamanho máximo de cada mensagem recebida. Padrão:
+	// 4 MiB, o padrão do connect-go v2. Acima disso: resource_exhausted.
+	// Arquivos e imagens não passam por RPC (vão para o armazenamento).
+	ReadMaxBytes int
 	// ShutdownTimeout é quanto esperar os pedidos em andamento. Padrão: 20 s
 	// (o Kubernetes espera 30 s antes de matar o pod).
 	ShutdownTimeout time.Duration
@@ -60,10 +77,11 @@ type Options struct {
 // Server é o servidor montado.
 type Server struct {
 	opts    Options
+	rpc     *connect.Server
 	handler http.Handler
 }
 
-// New monta o mux com os interceptors e os health checks.
+// New monta o connect.Server com os interceptors e o mux com os health checks.
 func New(ctx context.Context, opts Options) (*Server, error) {
 	if opts.Register == nil {
 		return nil, errors.New("server: Register is required")
@@ -80,29 +98,47 @@ func New(ctx context.Context, opts Options) (*Server, error) {
 	if opts.Logger == nil {
 		opts.Logger = slog.New(slog.DiscardHandler)
 	}
-	otelInterceptor, err := otelconnect.NewInterceptor()
+	if opts.ReadMaxBytes < 0 {
+		return nil, errors.New("server: ReadMaxBytes must not be negative")
+	}
+	otelInterceptor, err := otelconnect.NewServerInterceptor()
 	if err != nil {
 		return nil, fmt.Errorf("server: otelconnect: %w", err)
 	}
-	authInterceptor, err := auth.NewInterceptor(ctx, opts.Auth)
+	authInterceptor, err := auth.NewServerInterceptor(ctx, opts.Auth)
 	if err != nil {
 		return nil, err
 	}
-	interceptors := connect.WithInterceptors(
+	rpc := connect.NewServer(
 		otelInterceptor,
-		rpcerr.ErrorInterceptor(opts.Logger),
+		rpcerr.ServerInterceptor(opts.Logger),
 		authInterceptor,
-		validate.NewInterceptor(),
+		validate.NewServerInterceptor(),
 	)
+	opts.Register(rpc)
 
+	var mountOpts []connecthttp.Option
+	// Zero no connecthttp quer dizer "sem limite"; aqui quer dizer "o padrão".
+	if opts.ReadMaxBytes > 0 {
+		mountOpts = append(mountOpts, connecthttp.WithReadMaxBytes(opts.ReadMaxBytes))
+	}
 	mux := http.NewServeMux()
 	opts.Health.Register(mux)
-	opts.Register(mux, interceptors)
-	return &Server{opts: opts, handler: mux}, nil
+	connecthttp.Mount(mux, rpc, mountOpts...)
+	return &Server{opts: opts, rpc: rpc, handler: mux}, nil
 }
 
 // Handler devolve o mux, para testes com httptest.
 func (s *Server) Handler() http.Handler { return s.handler }
+
+// Client devolve um cliente sem rede, para testes: o RPC passa pelos mesmos
+// interceptors (auth, protovalidate, erros), sem HTTP. Os headers vão pelo
+// ctx (kittest.WithToken).
+//
+//	client := identityv1connect.NewIdentityServiceClient(srv.Client())
+func (s *Server) Client() *connect.Client {
+	return connect.NewClient(connectinprocess.New(s.rpc))
+}
 
 // Run escuta até o ctx acabar e então desliga com calma: para de aceitar
 // conexões e espera os pedidos em andamento até o ShutdownTimeout.

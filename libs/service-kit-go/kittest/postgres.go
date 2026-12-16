@@ -1,5 +1,6 @@
 // Package kittest sobe Postgres e Kafka de verdade para os testes
-// (ADR 0036), com o Testcontainers. Só os testes importam este pacote.
+// (ADR 0036), com o Testcontainers, e assina tokens no lugar do Zitadel
+// (Issuer). Só os testes importam este pacote.
 //
 //	pool := kittest.Postgres(t, schemaSQL) // banco novo e vazio para este teste
 //
