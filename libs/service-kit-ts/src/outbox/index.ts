@@ -43,6 +43,8 @@ export const outbox = pgTable("outbox", {
 	}).notNull(),
 	traceparent: text("traceparent"),
 	payload: bytea("payload").notNull(),
+	// Ninguém escreve: o valor padrão vira o header ce_specversion (schema.sql).
+	specversion: text("specversion").notNull().default("1.0"),
 });
 
 export type OutboxRow = typeof outbox.$inferInsert;

@@ -5,8 +5,9 @@
 --   aggregate_id → chave da mensagem (ordem por agregado). Texto, porque o
 --                  id do usuário é o `sub` do Zitadel, e não um UUID (ADR 0095)
 --   payload      → corpo (Protobuf)
---   id, type, source, occurred_at, traceparent → headers ce_id, ce_type,
---   ce_source, ce_time e traceparent (CloudEvents binário, ADR 0009)
+--   id, type, source, occurred_at, traceparent, specversion → headers ce_id,
+--   ce_type, ce_source, ce_time, traceparent e ce_specversion (CloudEvents
+--   binário, ADR 0009)
 -- No TypeScript, a fonte é a tabela Drizzle em index.ts; este arquivo é a
 -- referência para as outras linguagens e para o teste que confere as duas.
 CREATE TABLE outbox (
@@ -17,5 +18,9 @@ CREATE TABLE outbox (
 	source text NOT NULL,
 	occurred_at timestamptz NOT NULL,
 	traceparent text,
-	payload bytea NOT NULL
+	payload bytea NOT NULL,
+	-- O serviço não escreve: o Postgres põe 1.0 e o Debezium copia para o
+	-- header ce_specversion. Fixo no conector, o Kafka Connect leria 1.0 como
+	-- número e gravaria "1".
+	specversion text NOT NULL DEFAULT '1.0'
 );

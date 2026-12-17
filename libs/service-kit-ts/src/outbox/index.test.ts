@@ -120,6 +120,11 @@ describe("tabela outbox no Postgres de verdade", () => {
 		});
 
 		const [saved] = await db.select().from(outbox);
-		expect(saved).toEqual({ ...row, payload: Buffer.from(row.payload) });
+		// specversion não vem da linha: é o valor padrão da coluna.
+		expect(saved).toEqual({
+			...row,
+			payload: Buffer.from(row.payload),
+			specversion: "1.0",
+		});
 	});
 });

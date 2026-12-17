@@ -12,5 +12,9 @@ CREATE TABLE outbox (
 	source text NOT NULL,
 	occurred_at timestamptz NOT NULL,
 	traceparent text,
-	payload bytea NOT NULL
+	payload bytea NOT NULL,
+	-- O serviço não escreve: o Postgres põe 1.0 e o Debezium copia para o
+	-- header ce_specversion. Fixo no conector, o Kafka Connect leria 1.0 como
+	-- número e gravaria "1".
+	specversion text NOT NULL DEFAULT '1.0'
 );
