@@ -22,6 +22,11 @@ jobs:
     name: Código
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    # A chave que grava no cache do Nx Cloud fica neste ambiente, que só aceita o
+    # develop (ADR 0034). O PR não tem chave: usa o nxCloudId e apenas lê.
+    environment:
+      name: ${{ github.event_name == 'push' && 'develop' || '' }}
+      deployment: false
     outputs:
       services: ${{ steps.services.outputs.list }}
     steps:
@@ -53,6 +58,8 @@ jobs:
       # Antes do resto: o Atlas e o Testcontainers criam redes do Docker, e o
       # Chromium cancela as requisições quando a rede muda (ERR_NETWORK_CHANGED).
       - name: Testes do design system no navegador
+        env:
+          NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
         run: |
           ui=$(pnpm exec nx show projects --affected --projects 'ui-*' --json | jq -r 'join(",")')
           if [ -n "$ui" ]; then
@@ -61,6 +68,8 @@ jobs:
           fi
 
       - name: Lint, tipos, testes, build, contratos e migrações
+        env:
+          NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
         run: pnpm exec nx affected -t lint typecheck test build lint-proto validate-asyncapi db:validate db:lint
 
   images:

@@ -27,5 +27,8 @@ Escolhida: **Nx Cloud, plano Hobby** (grátis, até US$ 30 de uso por mês). Ped
 
 ## Mais informações
 
-- Será ligado no passo 7, junto com o CI ([0099](0099-ci-no-github-actions.md)). Só o `develop` grava no cache; os PRs apenas leem.
+- Será ligado no passo 7, junto com o CI ([0099](0099-ci-no-github-actions.md)). Só o `develop` grava no cache; os PRs apenas leem:
+  - A chave de leitura e escrita é um segredo do ambiente `develop` do GitHub, que só aceita essa branch.
+  - Sem chave (PR, fork e quem não fez `nx login`), vale o acesso padrão do workspace no Nx Cloud, que deve ficar em `read-only`.
+- Os pipelines continuam no GitHub Actions. O Nx Cloud só guarda o cache.
 - **Quando rever:** se o limite incomodar, voltar para o cache do GitHub Actions.
