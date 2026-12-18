@@ -37,5 +37,6 @@
 			},
 			"inputs": ["default", "^default", "{workspaceRoot}/.golangci.yml"]
 		}
-	}
+	},
+	"nxCloudId": "6b25b9e9d6d78211a7904dac"
 }
