@@ -25,7 +25,7 @@ mise run dev:stop                  # pausa; os dados ficam (feche o Tilt antes)
   ```
 
 - `--reset` apaga o cluster **e os dados locais** (ADR 0085). Só use se a pessoa pedir.
-- Antes do perfil `tudo`, olhe o disco (`df -h /`). Só o cluster ocupa uns 16 GB, fora o registro e o Docker. Os serviços Go dividem uma imagem base; cada serviço TS leva a própria cópia das dependências (uns 1,2 GB).
+- Antes do perfil `tudo`, olhe o disco (`df -h /`). Só o cluster ocupa uns 16 GB, fora o registro e o Docker. Os serviços de cada linguagem dividem uma imagem base (`infra/go-dev` e `infra/ts-dev`).
 
 ## 2. Dados de exemplo
 

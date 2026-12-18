@@ -13,26 +13,34 @@ def has_deploy(name):
     return os.path.exists('apps/%s/deploy/values.yaml' % name)
 
 
-def go_dev_base():
-    # A base do estágio dev dos serviços Go: uma cópia dos módulos e do cache
-    # do build para todos, em vez de uma por serviço (ADR 0082).
-    docker_build(
-        'doni-go-dev', '.',
-        dockerfile='infra/go-dev/Dockerfile',
-        only=['libs/service-kit-go', 'libs/contracts'],
-    )
+def is_go(name):
+    return os.path.exists('apps/%s/go.mod' % name)
+
+
+def dev_bases(names):
+    # As bases do estágio dev: uma cópia das dependências para todos os
+    # serviços da linguagem, em vez de uma por serviço (ADR 0082).
+    if any([is_go(n) for n in names]):
+        docker_build(
+            'doni-go-dev', '.',
+            dockerfile='infra/go-dev/Dockerfile',
+            only=['libs/service-kit-go', 'libs/contracts'],
+        )
+    if any([not is_go(n) for n in names]):
+        manifests = str(local('ls apps/*/package.json', quiet=True)).split()
+        docker_build(
+            'doni-ts-dev', '.',
+            dockerfile='infra/ts-dev/Dockerfile',
+            only=ROOT_FILES + ['libs/service-kit-ts', 'libs/contracts'] + manifests,
+        )
 
 
 def service(name):
     app = 'apps/' + name
-    go = os.path.exists(app + '/go.mod')
+    go = is_go(name)
     kit = 'libs/service-kit-go' if go else 'libs/service-kit-ts'
     image = 'doni-' + name
     migrate_image = 'doni-%s-migrate' % name
-
-    # Só o que o serviço usa: mudar outro serviço não reconstrói este.
-    # No Go, o kit e os contratos vêm da imagem base (go_dev_base).
-    context = [app] if go else ROOT_FILES + [app, kit, 'libs/contracts']
 
     if go:
         # O air recompila e reinicia quando o código chega (.air.toml).
@@ -53,7 +61,8 @@ def service(name):
         image, '.',
         dockerfile=app + '/Dockerfile',
         target='dev',
-        only=context,
+        # Só o serviço: o kit, os contratos e as dependências vêm da base.
+        only=[app],
         live_update=live_update,
     )
     docker_build(
@@ -61,9 +70,9 @@ def service(name):
         dockerfile=app + '/Dockerfile',
         target='migrate',
         only=[app + '/migrations'],
-        # O migrate não usa a base do Go. Sem isto, o Tilt refaria a base e o Job
-        # a cada mudança no kit.
-        build_args={'GO_DEV': 'scratch'} if go else {},
+        # O migrate não usa a base. Sem isto, o Tilt refaria a base e o Job a
+        # cada mudança no kit.
+        build_args={'GO_DEV' if go else 'TS_DEV': 'scratch'},
     )
 
     k8s_yaml(helm(
@@ -71,9 +80,12 @@ def service(name):
         name=name,
         namespace='doni',
         values=[app + '/deploy/values.yaml'],
-        set=['image=' + image, 'migrateImage=' + migrate_image] +
-            # O air compila dentro do Pod: com 512 Mi, encosta no limite.
-            (['resources.limits.memory=1Gi'] if go else []),
+        set=[
+            'image=' + image,
+            'migrateImage=' + migrate_image,
+            # O air e o tsc compilam dentro do Pod: com 512 Mi, falta memória.
+            'resources.limits.memory=1Gi',
+        ],
     ))
     k8s_resource(
         name + '-migrate',

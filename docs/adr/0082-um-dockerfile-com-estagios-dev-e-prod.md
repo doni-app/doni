@@ -48,3 +48,5 @@ Imagens de produção, sempre **sem root**:
   - Quem monta a base é o Tilt. O estágio `prod` não a usa, então o CI não precisa dela. Em troca, as versões do Go, do buf e do sqlc aparecem nos dois lugares.
   - A base é o argumento `GO_DEV` do Dockerfile. O `migrate` recebe outro valor: senão, o Tilt refaria a base e o Job a cada mudança no kit.
   - Alternativa recusada: deixar uma cópia por serviço e só avisar na documentação.
+- **Edição (2026-12-18), base comum do TypeScript:** os 4 serviços TS seguem o mesmo desenho, com a `doni-ts-dev` (`infra/ts-dev/Dockerfile`) e o argumento `TS_DEV`. Ela traz as dependências de todos os `apps/`, o kit e os contratos compilados. A parte só de cada serviço caiu de 1,2 GB para 1 MB.
+  - Salvar no kit recompila o kit e o serviço dentro do Pod e passava dos 512 Mi (pico de 689 MiB antes da base, 601 depois, sem contar o serviço). O Tilt sobe o limite dos serviços TS para 1 Gi, como no Go.

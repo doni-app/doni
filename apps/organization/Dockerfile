@@ -3,8 +3,11 @@
 #
 #   docker build -f apps/organization/Dockerfile --target prod -t doni/organization .
 #
-# Estágios: deps → dev (Tilt), deps → build → prod (CI) e migrate (o Job das
-# migrações, ADR 0022).
+# Estágios: dev (Tilt, sobre a base doni-ts-dev), deps → build → prod (CI) e
+# migrate (o Job das migrações, ADR 0022).
+
+# A base do estágio dev. É um argumento para o Tilt não ligar o `migrate` a ela.
+ARG TS_DEV=doni-ts-dev
 
 # ---- deps: Node, pnpm e as dependências do organization e das libs dele ----
 FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS deps
@@ -32,8 +35,11 @@ RUN --mount=type=cache,id=go-mod,target=/root/go/pkg/mod \
 	pnpm --filter @doni/contracts run generate
 
 # ---- dev: o Tilt sincroniza o código e o tsc e o node recarregam ----
-FROM deps AS dev
+# A base (infra/ts-dev/Dockerfile) é uma só para todos os serviços TS, montada
+# pelo Tilt: traz as dependências, o kit e os contratos.
+FROM ${TS_DEV} AS dev
 ENV NODE_ENV=development
+COPY apps/organization apps/organization
 RUN pnpm exec tsc --build apps/organization/tsconfig.lib.json
 CMD ["sh", "-c", "pnpm exec tsc --build apps/organization/tsconfig.lib.json --watch --preserveWatchOutput & exec node --watch --import ./apps/organization/dist/instrumentation.js apps/organization/dist/main.js"]
 

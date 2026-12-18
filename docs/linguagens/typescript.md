@@ -93,7 +93,7 @@ docker build -f apps/identity/Dockerfile --target prod -t doni/identity .
 ```
 
 - `deps`: `node:26.15.0-trixie-slim`, o pnpm 12.28.0 pelo `npm` (o Node 25 tirou o corepack), e o `buf` e o Go copiados das imagens oficiais, para gerar o código dos contratos ([0071](../adr/0071-codigo-gerado-dos-contratos-fora-do-git.md)).
-- `dev`: `tsc --watch` e `node --watch`, para o Tilt.
+- `dev`: `tsc --watch` e `node --watch`, para o Tilt. Parte da base `doni-ts-dev` (`infra/ts-dev/Dockerfile`), uma só para todos os serviços TS, com as dependências, o kit e os contratos.
 - `build` → `prod`: `pnpm deploy --prod` e a `distroless/nodejs26-debian13:nonroot`, fixada pelo digest. A distroless não tem tag por versão do Node; o digest garante a mesma imagem até o Renovate trocar.
 - O `.dockerignore` da raiz serve a todos os serviços.
 
