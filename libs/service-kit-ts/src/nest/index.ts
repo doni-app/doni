@@ -44,6 +44,7 @@ import {
 	type Logger,
 	type LoggerOptions,
 } from "../logging/index.js";
+import { stopTelemetry } from "../otel/stop.js";
 
 /** Token do logger pino: `inject: [LOGGER]`. */
 export const LOGGER = Symbol("doni.logger");
@@ -106,7 +107,6 @@ export async function createService(
 		{ bufferLogs: true },
 	);
 	app.useLogger(app.get(NestPinoLogger));
-	app.enableShutdownHooks();
 
 	options.health?.(health, app);
 	const fastify = app.getHttpAdapter().getInstance();
@@ -126,14 +126,63 @@ export async function createService(
 	return app;
 }
 
-/** Monta o serviço e abre a porta (8080 por padrão, ADR 0080). */
+/** O Kubernetes espera 30 s antes de matar o Pod. */
+const STOP_TIMEOUT_MS = 25_000;
+
+/**
+ * Monta o serviço e abre a porta (8080 por padrão, ADR 0080). No SIGTERM e no
+ * Ctrl+C, desliga nesta ordem: os pedidos em andamento, os recursos do serviço
+ * (`onApplicationShutdown`, como o pool do banco) e, por último, a telemetria.
+ */
 export async function startService(
 	options: StartServiceOptions,
 ): Promise<NestFastifyApplication> {
-	const app = await createService(options);
+	let app: NestFastifyApplication | undefined;
+	stopOnSignal(() => app);
+	app = await createService(options);
 	await app.listen({
 		port: options.config.PORT,
 		host: options.host ?? "0.0.0.0",
 	});
 	return app;
+}
+
+// Não usa o enableShutdownHooks do Nest: ele encerra o processo assim que o
+// Nest fecha, antes de os últimos spans saírem.
+function stopOnSignal(getApp: () => NestFastifyApplication | undefined): void {
+	let stopping = false;
+	const stop = async (signal: NodeJS.Signals) => {
+		if (stopping) return;
+		stopping = true;
+		const app = getApp();
+		const logger = app?.get<Logger>(LOGGER);
+		logger?.info({ signal }, "service shutting down");
+		setTimeout(() => {
+			logger?.error("shutdown timed out");
+			process.exit(1);
+		}, STOP_TIMEOUT_MS).unref();
+
+		// O Fastify só fecha as conexões ociosas uma vez, no começo. A de um
+		// pedido em andamento fica ociosa depois da resposta e, com keep-alive
+		// (o Envoy usa), seguraria o processo por até 72 s.
+		const closeIdle = setInterval(() => {
+			app?.getHttpServer().closeIdleConnections();
+		}, 100);
+
+		let code = 0;
+		try {
+			await app?.close();
+		} catch (err) {
+			code = 1;
+			logger?.error({ err }, "shutdown failed");
+		}
+		clearInterval(closeIdle);
+		// Perder os últimos spans não é falha do serviço.
+		await stopTelemetry().catch((err: unknown) =>
+			logger?.warn({ err }, "telemetry shutdown failed"),
+		);
+		process.exit(code);
+	};
+	process.once("SIGTERM", stop);
+	process.once("SIGINT", stop);
 }

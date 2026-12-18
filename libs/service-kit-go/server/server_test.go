@@ -4,11 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net"
 	"net/http"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
@@ -263,4 +265,67 @@ func TestServer_StopsWhenTheContextEnds(t *testing.T) {
 		_ = res.Body.Close()
 	}
 	require.Error(t, err)
+}
+
+// slowIdentity responde só quando o teste deixa.
+type slowIdentity struct {
+	identityv1connect.UnimplementedIdentityServiceHandler
+	started, release chan struct{}
+}
+
+func (s slowIdentity) GetMe(ctx context.Context, _ *identityv1.GetMeRequest) (*identityv1.GetMeResponse, error) {
+	close(s.started)
+	<-s.release
+	// O desligamento não pode cancelar o pedido: o banco usaria este ctx.
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return &identityv1.GetMeResponse{Profile: &identityv1.Profile{UserId: "0193"}}, nil
+}
+
+func TestServer_FinishesTheRequestInProgressBeforeStopping(t *testing.T) {
+	handler := slowIdentity{started: make(chan struct{}), release: make(chan struct{})}
+	stopping := make(chan struct{})
+	f := start(t, func(o *server.Options) {
+		o.Logger = slog.New(notifyOn{message: "server shutting down", seen: stopping})
+		o.Register = func(rpc *connect.Server) {
+			identityv1connect.RegisterIdentityServiceHandler(rpc, handler)
+		}
+	})
+	ctx := f.as(t, "0193")
+	answered := make(chan error, 1)
+	go func() {
+		_, err := f.client(http.DefaultClient).GetMe(ctx, &identityv1.GetMeRequest{})
+		answered <- err
+	}()
+	<-handler.started
+
+	stopped := make(chan error, 1)
+	go func() { stopped <- f.stop() }()
+	<-stopping
+	select {
+	case err := <-stopped:
+		t.Fatalf("o servidor parou com um pedido em andamento: %v", err)
+	case <-time.After(100 * time.Millisecond):
+	}
+	close(handler.release)
+
+	require.NoError(t, <-answered)
+	require.NoError(t, <-stopped)
+}
+
+// notifyOn fecha seen quando a mensagem aparece no log.
+type notifyOn struct {
+	slog.Handler
+	message string
+	seen    chan struct{}
+}
+
+func (notifyOn) Enabled(context.Context, slog.Level) bool { return true }
+
+func (n notifyOn) Handle(_ context.Context, r slog.Record) error {
+	if r.Message == n.message {
+		close(n.seen)
+	}
+	return nil
 }

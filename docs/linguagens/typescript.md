@@ -156,6 +156,7 @@ startTelemetry({ service: "identity" });
 - No ESM, o hook de carregamento é o **síncrono** do `import-in-the-middle` (`module.registerHooks`). O `module.register()` antigo está descontinuado no Node 26 (DEP0205).
 - O pino só ganha `trace_id` e `span_id`. O log continua saindo pelo stdout ([0081](../adr/0081-logs-em-json-sem-dados-pessoais.md)).
 - `/livez` e `/readyz` não geram span.
+- O `startTelemetry` não trata sinais. No SIGTERM, o `startService` termina os pedidos em andamento, fecha os recursos do serviço, envia os últimos spans e só então sai, em até 25 s.
 - Atenção: o OpenTelemetry JS 3 trocou o `sdk-trace-base` (descontinuado) pelo `sdk-trace`. Exemplos antigos da internet usam o nome velho e o `new SimpleSpanProcessor(exporter)`; agora é `new SimpleSpanProcessor({ exporter })`.
 
 ## JWT

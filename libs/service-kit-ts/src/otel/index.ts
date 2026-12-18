@@ -24,6 +24,7 @@ import { PinoInstrumentation } from "@opentelemetry/instrumentation-pino";
 import { UndiciInstrumentation } from "@opentelemetry/instrumentation-undici";
 import { startNodeSdk } from "@opentelemetry/sdk-node";
 import { register } from "import-in-the-middle/register-hooks.mjs";
+import { setTelemetryStop } from "./stop.js";
 
 /** Caminhos que não geram span: o Kubernetes chama a cada poucos segundos. */
 export const UNTRACED_PATHS = ["/livez", "/readyz"];
@@ -61,9 +62,9 @@ export function startTelemetry(options: TelemetryOptions): Telemetry {
 		],
 	});
 
+	// Quem trata o SIGTERM é o startService: aqui, o processo sairia antes de
+	// os pedidos em andamento terminarem.
 	const shutdown = () => sdk.shutdown();
-	process.once("SIGTERM", () => {
-		void shutdown().finally(() => process.exit(143));
-	});
+	setTelemetryStop(shutdown);
 	return { shutdown };
 }
