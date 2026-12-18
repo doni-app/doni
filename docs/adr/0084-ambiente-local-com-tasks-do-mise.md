@@ -65,6 +65,7 @@ A web e o app rodam fora do cluster, no computador, como recursos locais do Tilt
   - `mise run dev --reset --seed` no perfil `base` leva 4 min 16 s e usa 5,7 GiB de RAM, com as imagens do Docker já em cache.
   - Sem `--seed`, o recurso `seed` fica parado na tela do Tilt e roda com um clique.
   - `mise run token <email>` imprime o token de uma conta local. Como usar: skill `run-local-env`.
-  - O perfil `tudo` ainda não foi medido: precisa de uns 15 GB livres em disco a mais.
+  - O perfil `tudo` (11 serviços) usa 6,9 GiB de RAM, medidos com tudo pronto e sem tráfego. Os serviços ainda são quase só o esqueleto, e faltam o Temporal e o Meilisearch: medir de novo quando entrarem.
+  - No `tudo`, o limite é o disco: o cluster ocupa 22 GB e o registro, 8 GB, fora as imagens e o cache do Docker. Cada serviço em Go leva na imagem a própria cópia dos módulos e do cache do build (uns 1,2 GB).
 
-- O consumo de RAM de cada perfil é medido quando o ambiente estiver montado. Com tudo ligado, uns 16 GB ([0027](0027-tilt-e-kind-no-ambiente-local.md)).
+- Antes da medição, a estimativa com tudo ligado era de uns 16 GB de RAM ([0027](0027-tilt-e-kind-no-ambiente-local.md)).

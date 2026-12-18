@@ -24,4 +24,4 @@ Escolhida: **Tilt + kind, por perfis**: um Kubernetes local com os mesmos operad
 
 - Bom: fica igual à produção e os manifests são testados todo dia.
 - Bom: o Tilt recarrega o código ao salvar.
-- Ruim: com tudo ligado pede uns 16 GB de RAM. Os perfis evitam isso.
+- Ruim: com tudo ligado pede uns 16 GB de RAM (estimativa; a medida está no [0084](0084-ambiente-local-com-tasks-do-mise.md)). Os perfis evitam isso.
