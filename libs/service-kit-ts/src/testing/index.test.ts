@@ -50,5 +50,6 @@ describe("startPostgres", () => {
 		} finally {
 			await db.stop();
 		}
-	});
+		// Na primeira vez, baixa a imagem.
+	}, 120_000);
 });
