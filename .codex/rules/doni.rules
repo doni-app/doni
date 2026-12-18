@@ -1,0 +1,17 @@
+# Regras de comando do Codex: as mesmas do .claude/settings.json.
+# Conferir: codex execpolicy check --rules .codex/rules/doni.rules git push
+
+prefix_rule(pattern = ["git", ["status", "diff", "log", "show"]], decision = "allow")
+prefix_rule(pattern = ["pnpm", "install", "--frozen-lockfile"], decision = "allow")
+prefix_rule(pattern = ["pnpm", "exec", "nx", ["affected", "run-many", "show"]], decision = "allow")
+prefix_rule(pattern = ["pnpm", "exec", "nx", "run", "contracts:generate"], decision = "allow")
+prefix_rule(pattern = ["pnpm", "exec", "biome", "check"], decision = "allow")
+
+prefix_rule(pattern = ["git", "push"], decision = "prompt")
+prefix_rule(pattern = ["gh", "pr", ["create", "merge"]], decision = "prompt")
+prefix_rule(pattern = ["pnpm", "add"], decision = "prompt")
+prefix_rule(pattern = ["mise", "run", "dev", "--reset"], decision = "prompt")
+prefix_rule(pattern = ["kind", "delete"], decision = "prompt")
+prefix_rule(pattern = ["tofu", ["apply", "destroy"]], decision = "prompt")
+
+prefix_rule(pattern = ["git", "push", ["--force", "-f"]], decision = "forbidden")

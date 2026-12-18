@@ -188,12 +188,18 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | ------------------------------------------------------------- | -------------------------------------------------------------- | ---------- |
 | [0097](0097-um-chart-para-os-servicos-e-migracoes-num-job.md) | Um chart Helm para todos os serviços, com as migrações num Job | 2026-12-16 |
 
+## Comunidade e CI (passo 7)
+
+| Nº                                                   | Decisão                                                                                  | Data       |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------- |
+| [0098](0098-instrucoes-para-agentes-no-agents-md.md) | Instruções para agentes de IA num `AGENTS.md` só, com skills e permissões no repositório | 2026-12-18 |
+
 ## Guias das linguagens
 
 A escolha de bibliotecas e ferramentas de cada linguagem fica num guia, e não em ADRs:
 
 - [TypeScript](../linguagens/typescript.md): identity, organization, campaign e volunteer
-- [Go](../linguagens/go.md): beneficiary, inventory, donation, payment, notification e reputation
+- [Go](../linguagens/go.md): beneficiary, inventory, donation, payment, notification, reputation e search
 - [Rust](../linguagens/rust.md): logistics
 - [Elixir](../linguagens/elixir.md): communication
 
