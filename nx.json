@@ -33,7 +33,7 @@
 			"dependsOn": ["^generate"],
 			"options": {
 				"linter": "golangci-lint",
-				"args": ["run"]
+				"args": ["run", "--allow-serial-runners"]
 			},
 			"inputs": ["default", "^default", "{workspaceRoot}/.golangci.yml"]
 		}
