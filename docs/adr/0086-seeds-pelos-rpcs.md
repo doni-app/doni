@@ -32,3 +32,9 @@ Escolhida: **pelos próprios RPCs**. Um script chama os casos de uso na ordem ce
 - Bom: cada serviço acrescenta a sua parte quando nasce.
 - Ruim: é mais lento que SQL direto.
 - Aceito: não há histórico espalhado no tempo. Se alguma tela precisar disso (por exemplo, gráficos de transparência), um relógio ajustável só no ambiente local volta a ser discutido com a tela na mão.
+
+## Mais informações
+
+- **Edição (2026-12-18):** o seed fica em `apps/seed`, em TypeScript, e o Node roda o `.ts` direto. Ele entra como cada conta local pelo usuário de máquina `seed` ([0087](0087-zitadel-com-opentofu-e-logins-locais.md)), com o mesmo fluxo do app (código + PKCE).
+- Antes de criar qualquer coisa, espera o conector do identity ter o slot no Postgres. Um evento gravado antes disso não seria publicado ([0020](0020-outbox-com-debezium.md)).
+- Hoje ele cria as contas no identity. O T0 entra com a primeira data futura.

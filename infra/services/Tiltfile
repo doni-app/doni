@@ -57,7 +57,9 @@ def service(name):
         name=name,
         namespace='doni',
         values=[app + '/deploy/values.yaml'],
-        set=['image=' + image, 'migrateImage=' + migrate_image],
+        set=['image=' + image, 'migrateImage=' + migrate_image] +
+            # O air compila dentro do Pod: com 512 Mi, encosta no limite.
+            (['resources.limits.memory=1Gi'] if go else []),
     ))
     k8s_resource(
         name + '-migrate',

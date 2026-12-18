@@ -41,3 +41,4 @@ Escolhida: **Debezium no Kafka Connect do Strimzi, com o Outbox Event Router**. 
   4. Volte o conector para `running`. Ele cria o slot de novo e publica dali em diante.
 
   Os eventos gravados entre a perda e a volta continuam na outbox, mas não são publicados, porque o conector não copia linhas antigas (`snapshot.mode: no_data`). Republicar esse intervalo ainda não tem procedimento testado; fica para antes do teste na nuvem.
+- **Pendente, antes do teste na nuvem:** apagar as linhas antigas da outbox. Hoje a tabela só cresce.

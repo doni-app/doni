@@ -2,5 +2,22 @@
 #MISE description="Cria os dados de exemplo no ambiente local; rodar de novo não duplica (ADR 0086)"
 set -euo pipefail
 cd "$MISE_PROJECT_ROOT"
+
+# O conector não copia linhas antigas da outbox: um evento gravado antes de o
+# slot existir nunca seria publicado (ADR 0020). Então espera o slot.
+slot_active() {
+	[ "$(kubectl --context kind-doni exec -n postgres doni-pg-1 -c postgres -- \
+		psql -U postgres -Atc "select active from pg_replication_slots where slot_name = 'debezium_identity'")" = t ]
+}
+for attempt in $(seq 120); do
+	slot_active && break
+	if [ "$attempt" = 1 ]; then echo "Esperando o conector de eventos do identity…"; fi
+	if [ "$attempt" = 120 ]; then
+		echo "O conector identity-outbox não ficou pronto. Veja: kubectl get kafkaconnector -n kafka" >&2
+		exit 1
+	fi
+	sleep 1
+done
+
 # static: sem isso, o Nx esconde a saída de uma tarefa que deu certo.
 exec pnpm exec nx run seed:start --output-style=static

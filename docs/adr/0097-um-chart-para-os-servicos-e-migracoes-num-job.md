@@ -58,3 +58,4 @@ O estágio `migrate` é a imagem do Atlas Community com a pasta `migrations/` do
 
 - Variáveis que o chart põe em todo serviço: `DATABASE_URL` (Secret `pg-<s>`), `AUTH_ISSUER` e `AUTH_AUDIENCE` (ConfigMap `auth`, escrito pelo OpenTofu), `OTEL_SERVICE_NAME` e `OTEL_EXPORTER_OTLP_ENDPOINT` (o coletor).
 - O Envoy fala HTTP/1.1 com os serviços: o Fastify do TS não aceita HTTP/2 sem TLS, e o Connect funciona nos dois.
+- **Edição (2026-12-18):** o serviço também declara os seus eventos (`events.publishes` e `events.consumes`), e o chart cria os tópicos, a publicação da outbox, o conector do Debezium e a DLQ. Um serviço sem RPC não tem rota na borda.
