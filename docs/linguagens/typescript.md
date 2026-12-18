@@ -167,5 +167,7 @@ startTelemetry({ service: "identity" });
 
 **Vitest** ([0035](../adr/0035-vitest-e-jest-para-testes.md)) e **Testcontainers** com o Postgres de verdade (`postgres:19.0-alpine`) ([0036](../adr/0036-playwright-maestro-e-testcontainers.md)). É preciso ter o Docker rodando.
 
+Os testes do `ui-web` e do `ui-native` rodam num Chromium, que cancela as requisições quando a rede do computador muda. O Atlas e o Testcontainers criam e apagam redes do Docker, então esses dois testes rodam sozinhos (`"parallelism": false` no Nx), e no CI vêm antes dos outros. Se um deles falhar com `Failed to fetch dynamically imported module` logo depois dos testes de serviço, espere uns 15 segundos e rode de novo.
+
 - O `testcontainers` traz o `ssh2` e o `cpu-features`, que tentam compilar bindings nativos de SSH. Ficam bloqueados no `allowBuilds`: o Testcontainers fala com o Docker pelo socket local.
 - **`@doni/service-kit-ts/testing`**: `startPostgres({ migrations })` sobe o Postgres e aplica os `.sql` de `migrations/` em ordem, sem o binário do Atlas. O teste de integração do identity é o exemplo.

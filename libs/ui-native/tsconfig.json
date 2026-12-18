@@ -12,7 +12,10 @@
 		// Só confere os tipos. Sem gerar .d.ts: os tipos do React Native nas histórias
 		// não podem ser nomeados fora do pacote (erro TS2883). Por isso o typecheck
 		// deste projeto é `tsc --build`, sem `--emitDeclarationOnly` (veja package.json).
+		// O `composite` confere os .d.ts mesmo com `noEmit`, então também sai.
 		"noEmit": true,
+		"composite": false,
+		"declarationMap": false,
 		"emitDeclarationOnly": false
 	},
 	"include": [
