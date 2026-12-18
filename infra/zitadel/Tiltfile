@@ -2,6 +2,7 @@
 
 load('ext://helm_resource', 'helm_resource', 'helm_repo')
 
+# renovate: datasource=helm depName=zitadel registryUrl=https://charts.zitadel.com
 ZITADEL_CHART = '10.5.0'  # o chart é da v4.19.2; a imagem vai na v4.22.0 (values.yaml)
 
 

@@ -2,6 +2,7 @@
 
 load('ext://helm_resource', 'helm_resource', 'helm_repo')
 
+# renovate: datasource=helm depName=opentelemetry-collector registryUrl=https://open-telemetry.github.io/opentelemetry-helm-charts
 COLLECTOR_CHART = '0.184.3'  # coletor 0.166.0
 
 

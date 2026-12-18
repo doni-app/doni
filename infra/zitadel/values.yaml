@@ -2,6 +2,7 @@
 # Quem configura projeto, apps e contas é o OpenTofu (infra/zitadel/tofu).
 
 image:
+  # renovate: datasource=docker depName=ghcr.io/zitadel/zitadel
   tag: v4.22.0
 
 zitadel:
@@ -55,6 +56,7 @@ cleanupJob:
 
 login:
   image:
+    # renovate: datasource=docker depName=ghcr.io/zitadel/zitadel-login
     tag: v4.22.0
   gateway:
     httpRoute:

@@ -3,6 +3,7 @@
 
 load('ext://helm_resource', 'helm_resource', 'helm_repo')
 
+# renovate: datasource=helm depName=cloudnative-pg registryUrl=https://cloudnative-pg.github.io/charts
 CNPG_CHART = '0.30.0'  # operador 1.31.0
 IMAGE = 'ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie'
 

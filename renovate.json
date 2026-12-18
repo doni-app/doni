@@ -1,0 +1,180 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"description": "Atualizações uma vez por semana, com espera de 3 dias e sem merge automático (ADR 0037).",
+	"extends": ["config:best-practices", ":semanticCommitTypeAll(chore)"],
+	"timezone": "America/Cuiaba",
+	"schedule": ["* 0-6 * * 1"],
+	"minimumReleaseAge": "3 days",
+	"internalChecksFilter": "strict",
+	"automerge": false,
+	"prConcurrentLimit": 5,
+	"semanticCommitScope": "deps",
+	"labels": ["dependencies"],
+	"kubernetes": {
+		"managerFilePatterns": [
+			"/^infra/(kafka|kind|observability|postgres|gateway)/.+\\.yaml$/"
+		]
+	},
+	"packageRules": [
+		{
+			"description": "O mesmo pacote sobe em todos os lugares de uma vez.",
+			"matchManagers": ["gomod"],
+			"matchUpdateTypes": ["minor", "patch"],
+			"groupName": "go modules"
+		},
+		{
+			"matchPackageNames": ["nx", "@nx/**", "@nx-go/**"],
+			"groupName": "nx"
+		},
+		{
+			"matchPackageNames": ["@nestjs/**", "fastify"],
+			"groupName": "nest"
+		},
+		{
+			"matchPackageNames": ["@opentelemetry/**", "import-in-the-middle"],
+			"groupName": "opentelemetry js"
+		},
+		{
+			"matchPackageNames": ["storybook", "@storybook/**"],
+			"groupName": "storybook"
+		},
+		{
+			"matchPackageNames": ["vitest", "@vitest/**"],
+			"groupName": "vitest"
+		},
+		{
+			"matchPackageNames": [
+				"@connectrpc/**",
+				"@bufbuild/**",
+				"bufbuild/buf",
+				"buf"
+			],
+			"groupName": "protobuf"
+		},
+		{
+			"matchPackageNames": ["drizzle-orm", "drizzle-kit"],
+			"groupName": "drizzle",
+			"description": "O Drizzle publica compilações avulsas (1.0.0-rc.5-ab785fc), que o semver põe na frente da rc.6.",
+			"allowedVersions": "/^\\d+\\.\\d+\\.\\d+(-rc\\.\\d+)?$/"
+		},
+		{
+			"matchPackageNames": ["node", "golang", "go", "pnpm"],
+			"matchUpdateTypes": ["minor", "patch"],
+			"groupName": "toolchain"
+		},
+		{
+			"matchPackageNames": ["arigaio/atlas"],
+			"groupName": "atlas"
+		},
+		{
+			"description": "Testes e cluster usam a mesma versão do Postgres.",
+			"matchPackageNames": ["postgres", "ghcr.io/cloudnative-pg/postgresql"],
+			"groupName": "postgres"
+		},
+		{
+			"matchPackageNames": ["zitadel", "ghcr.io/zitadel/**"],
+			"groupName": "zitadel"
+		},
+		{
+			"description": "React e React Native seguem o Expo (ADR 0069). Só sobem a pedido, no painel.",
+			"matchPackageNames": [
+				"react",
+				"react-dom",
+				"react-native",
+				"@types/react",
+				"@types/react-dom"
+			],
+			"groupName": "react",
+			"dependencyDashboardApproval": true
+		},
+		{
+			"description": "A ordem da atualização importa (ADR 0016). Só sobem a pedido, no painel.",
+			"matchPackageNames": [
+				"quay.io/strimzi/**",
+				"quay.io/strimzi-helm/**",
+				"apache/kafka-native",
+				"io.debezium:debezium-connector-postgres"
+			],
+			"groupName": "kafka",
+			"dependencyDashboardApproval": true
+		},
+		{
+			"description": "Versão nova grande pede leitura do guia de migração: só a pedido.",
+			"matchUpdateTypes": ["major"],
+			"dependencyDashboardApproval": true
+		}
+	],
+	"customManagers": [
+		{
+			"description": "Versão dos charts nos Tiltfiles, pelo comentário acima dela.",
+			"customType": "regex",
+			"managerFilePatterns": ["/^infra/.+/Tiltfile$/"],
+			"matchStrings": [
+				"# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: registryUrl=(?<registryUrl>\\S+))?\\n\\w+ = '(?<currentValue>[^']+)'"
+			]
+		},
+		{
+			"description": "pnpm instalado pelo npm nos Dockerfiles.",
+			"customType": "regex",
+			"managerFilePatterns": ["/Dockerfile$/"],
+			"matchStrings": ["npm install -g (?<depName>pnpm)@(?<currentValue>\\S+)"],
+			"datasourceTemplate": "npm"
+		},
+		{
+			"description": "air na imagem de desenvolvimento do Go.",
+			"customType": "regex",
+			"managerFilePatterns": ["/Dockerfile$/"],
+			"matchStrings": [
+				"go install (?<depName>github\\.com/air-verse/air)@(?<currentValue>v\\S+)"
+			],
+			"datasourceTemplate": "go"
+		},
+		{
+			"description": "Atlas Community no mise.toml: a mesma versão da imagem.",
+			"customType": "regex",
+			"managerFilePatterns": ["/^mise\\.toml$/"],
+			"matchStrings": [
+				"\\[tools\\.\"http:atlas-community\"\\]\\nversion = \"(?<currentValue>[^\"]+)\""
+			],
+			"depNameTemplate": "arigaio/atlas",
+			"datasourceTemplate": "docker",
+			"extractVersionTemplate": "^(?<version>.+)-community$"
+		},
+		{
+			"description": "Imagens que os testes sobem com o Testcontainers.",
+			"customType": "regex",
+			"managerFilePatterns": ["/^libs/service-kit-(go|ts)/.+\\.(go|ts)$/"],
+			"matchStrings": [
+				"\"(?<depName>postgres|apache/kafka-native):(?<currentValue>\\d[^\"@]*)\""
+			],
+			"datasourceTemplate": "docker"
+		},
+		{
+			"description": "Imagem do Postgres no cluster.",
+			"customType": "regex",
+			"managerFilePatterns": ["/^infra/postgres/Tiltfile$/"],
+			"matchStrings": [
+				"'(?<depName>ghcr\\.io/cloudnative-pg/postgresql):(?<currentValue>[^'@]+)'"
+			],
+			"datasourceTemplate": "docker"
+		},
+		{
+			"description": "Imagens do Zitadel, pelo comentário acima da tag.",
+			"customType": "regex",
+			"managerFilePatterns": ["/^infra/.+\\.yaml$/"],
+			"matchStrings": [
+				"# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\s*tag: (?<currentValue>\\S+)"
+			]
+		},
+		{
+			"description": "Debezium no Kafka Connect. A versão aparece duas vezes no endereço.",
+			"customType": "regex",
+			"managerFilePatterns": ["/^infra/kafka/connect/Dockerfile$/"],
+			"matchStrings": [
+				"debezium-connector-postgres/(?<currentValue>[^/]+)/debezium-connector-postgres-\\S+-plugin\\.tar\\.gz"
+			],
+			"depNameTemplate": "io.debezium:debezium-connector-postgres",
+			"datasourceTemplate": "maven"
+		}
+	]
+}

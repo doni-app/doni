@@ -2,6 +2,7 @@
 
 load('ext://helm_resource', 'helm_resource')
 
+# renovate: datasource=docker depName=docker.io/envoyproxy/gateway-helm
 ENVOY_GATEWAY_CHART = 'v1.10.1'
 
 

@@ -3,6 +3,7 @@
 
 load('ext://helm_resource', 'helm_resource')
 
+# renovate: datasource=docker depName=quay.io/strimzi-helm/strimzi-kafka-operator
 STRIMZI_CHART = '1.4.0'
 
 
