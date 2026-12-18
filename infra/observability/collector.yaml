@@ -25,7 +25,8 @@ config:
     zipkin: null
   processors:
     # Os serviços escrevem uma linha JSON por log. Os campos viram
-    # atributos, e o trace_id liga o log ao rastro no Grafana.
+    # atributos, e o trace_id liga o log ao rastro no Grafana. Só texto: o
+    # etcd usa o mesmo nome para um contador numérico.
     transform/json-logs:
       error_mode: ignore
       log_statements:
@@ -34,8 +35,8 @@ config:
             - IsMatch(log.body, "^\\{")
           statements:
             - merge_maps(log.attributes, ParseJSON(log.body), "upsert")
-            - set(log.trace_id.string, log.attributes["trace_id"]) where log.attributes["trace_id"] != nil
-            - set(log.span_id.string, log.attributes["span_id"]) where log.attributes["span_id"] != nil
+            - set(log.trace_id.string, log.attributes["trace_id"]) where IsString(log.attributes["trace_id"])
+            - set(log.span_id.string, log.attributes["span_id"]) where IsString(log.attributes["span_id"])
   exporters:
     otlp/lgtm:
       endpoint: lgtm.observability.svc:4317
