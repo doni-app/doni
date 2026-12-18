@@ -148,8 +148,10 @@ type verifier struct {
 	url   string
 	cache *jwk.Cache
 
-	mu        sync.Mutex
-	lastFetch time.Time
+	// Dois intervalos: a carga inicial não gasta a busca de uma troca de chave.
+	mu           sync.Mutex
+	lastLoad     time.Time
+	lastRotation time.Time
 }
 
 func (v *verifier) verify(ctx context.Context, token string) (User, error) {
@@ -158,7 +160,7 @@ func (v *verifier) verify(ctx context.Context, token string) (User, error) {
 		return User{}, connect.NewError(connect.CodeUnavailable, "could not verify token")
 	}
 	tok, err := v.parse(token, set)
-	if err != nil && !errors.Is(err, jwt.ValidateError()) && v.refetch(ctx) {
+	if err != nil && !errors.Is(err, jwt.ValidateError()) && v.refetch(ctx, &v.lastRotation) {
 		// Assinatura com uma chave que não conhecemos: talvez o Zitadel
 		// tenha trocado a chave. Busca de novo e tenta uma vez.
 		if set, kerr := v.keys(ctx); kerr == nil {
@@ -198,24 +200,24 @@ func (v *verifier) keys(ctx context.Context) (jwk.Set, error) {
 	if set, err := v.cache.Lookup(ctx, v.url); err == nil {
 		return set, nil
 	}
-	if !v.refetch(ctx) {
+	if !v.refetch(ctx, &v.lastLoad) {
 		return nil, errors.New("JWKS not available")
 	}
 	return v.cache.Lookup(ctx, v.url)
 }
 
-// refetch busca o JWKS de novo, no máximo uma vez a cada refetchCooldown.
-// Devolve true se buscou com sucesso.
-func (v *verifier) refetch(ctx context.Context) bool {
+// refetch busca o JWKS de novo, no máximo uma vez a cada refetchCooldown
+// contado em last. Devolve true se buscou com sucesso.
+func (v *verifier) refetch(ctx context.Context, last *time.Time) bool {
 	if v.cache == nil {
 		return false
 	}
 	v.mu.Lock()
-	if time.Since(v.lastFetch) < refetchCooldown {
+	if time.Since(*last) < refetchCooldown {
 		v.mu.Unlock()
 		return false
 	}
-	v.lastFetch = time.Now()
+	*last = time.Now()
 	v.mu.Unlock()
 	_, err := v.cache.Refresh(ctx, v.url)
 	return err == nil

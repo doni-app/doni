@@ -209,6 +209,25 @@ func TestInterceptor_StartsWithZitadelDownAndAnswersUnavailable(t *testing.T) {
 	assert.Equal(t, connect.CodeUnavailable, codeOf(err))
 }
 
+func TestInterceptor_LoadingTheKeysDoesNotUseTheRotationRefetch(t *testing.T) {
+	old := newSigner(t, "k1")
+	server := newJWKSServer(t)
+	server.set.Store(&old.public)
+	server.down.Store(true)
+	i := remote(t, server)
+	// A busca em segundo plano falha: quem carrega as chaves é o primeiro pedido.
+	require.Eventually(t, func() bool { return server.calls.Load() > 0 }, 5*time.Second, time.Millisecond)
+	server.down.Store(false)
+	_, _, err := call(t, i, procedure, "Bearer "+old.token(t, nil))
+	require.NoError(t, err)
+
+	rotated := newSigner(t, "k2")
+	server.set.Store(&rotated.public)
+	_, _, err = call(t, i, procedure, "Bearer "+rotated.token(t, nil))
+
+	require.NoError(t, err)
+}
+
 func TestInterceptor_RefetchesWhenZitadelRotatesTheKey(t *testing.T) {
 	old := newSigner(t, "k1")
 	server := newJWKSServer(t)
