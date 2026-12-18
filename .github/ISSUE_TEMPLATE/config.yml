@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Falha de segurança
+    url: https://github.com/doni-app/doni/security/advisories/new
+    about: Relate em particular, e não numa issue pública.

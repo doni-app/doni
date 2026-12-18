@@ -1,0 +1,31 @@
+name: Erro
+description: Algo não funciona como deveria.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu?
+      description: Conte também o que você esperava.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como repetir
+      placeholder: |
+        1. Rodei ...
+        2. Abri ...
+        3. Apareceu ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs ou imagens
+      description: Apague senhas, tokens e dados pessoais antes de colar.
+  - type: input
+    id: environment
+    attributes:
+      label: Commit e sistema
+      placeholder: "945bca4, Ubuntu 26.04"

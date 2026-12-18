@@ -1,0 +1,19 @@
+name: Ideia
+description: Uma funcionalidade nova ou uma melhoria.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema isso resolve, e de quem?
+      placeholder: Uma entidade de Sinop recebe doações e não consegue ...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Como você imagina a solução?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: O que se faz hoje sem isso?
