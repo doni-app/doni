@@ -1,0 +1,47 @@
+{
+	"name": "@doni/seed",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Dados de exemplo do ambiente local, criados pelos próprios RPCs (ADR 0086), e o token das contas locais.",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"scripts": {
+		"start": "node src/main.ts",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@connectrpc/connect": "catalog:",
+		"@connectrpc/connect-node": "catalog:",
+		"@doni/contracts": "workspace:*"
+	},
+	"devDependencies": {
+		"@bufbuild/protobuf": "catalog:",
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"nx": {
+		"name": "seed",
+		"tags": [
+			"type:tool"
+		],
+		"targets": {
+			"start": {
+				"cache": false,
+				"dependsOn": [
+					"^build"
+				]
+			},
+			"test": {
+				"cache": true,
+				"dependsOn": [
+					"^build"
+				],
+				"inputs": [
+					"default",
+					"^default"
+				]
+			}
+		}
+	}
+}

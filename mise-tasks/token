@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Imprime o access token de uma conta local, para chamar a API sem navegador"
+#USAGE arg "<email>" help="Conta local" {
+#USAGE   choices "admin@doni.local" "doador@doni.local" "entidade@doni.local" "entidade2@doni.local"
+#USAGE }
+set -euo pipefail
+exec node "$MISE_PROJECT_ROOT/apps/seed/src/token.ts" "${usage_email}"

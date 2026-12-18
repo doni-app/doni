@@ -25,6 +25,7 @@ update_settings(k8s_upsert_timeout_secs=600)
 
 config.define_string('profile')
 config.define_string('only')
+config.define_bool('seed')
 cfg = config.parse()
 
 PROFILE = cfg.get('profile', 'base')
@@ -78,3 +79,15 @@ for s in services:
         service(s)
     else:
         warn('%s ainda não tem apps/%s/deploy/values.yaml; ficou de fora.' % (s, s))
+
+# Dados de exemplo (ADR 0086). Sem --seed, fica parado na tela do Tilt e roda
+# com um clique, ou com `mise run seed`.
+if 'identity' in services:
+    local_resource(
+        'seed',
+        cmd='mise run seed',
+        auto_init=cfg.get('seed', False),
+        trigger_mode=TRIGGER_MODE_MANUAL,
+        resource_deps=['identity', 'zitadel-config'],
+        labels=['seed'],
+    )

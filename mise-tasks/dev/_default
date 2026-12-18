@@ -4,6 +4,7 @@
 #USAGE   choices "infra" "base" "doacao" "tudo"
 #USAGE }
 #USAGE flag "--only <servicos>" help="Só estes serviços, separados por vírgula (mais a infra)"
+#USAGE flag "--seed" help="Cria os dados de exemplo quando os serviços estiverem prontos (ADR 0086)"
 #USAGE flag "--reset" help="Apaga o cluster e começa do zero: os dados locais somem (ADR 0085)"
 set -euo pipefail
 source "$MISE_PROJECT_ROOT/infra/kind/cluster.sh"
@@ -21,4 +22,4 @@ connect_registry
 
 say "Subindo o Tilt (perfil ${usage_profile}). A tela fica em http://localhost:10350"
 cd "$MISE_PROJECT_ROOT"
-exec tilt up --context "$CONTEXT" -- --profile "${usage_profile}" --only "${usage_only:-}"
+exec tilt up --context "$CONTEXT" -- --profile "${usage_profile}" --only "${usage_only:-}" --seed="${usage_seed:-false}"

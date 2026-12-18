@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Cria os dados de exemplo no ambiente local; rodar de novo não duplica (ADR 0086)"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+# static: sem isso, o Nx esconde a saída de uma tarefa que deu certo.
+exec pnpm exec nx run seed:start --output-style=static
