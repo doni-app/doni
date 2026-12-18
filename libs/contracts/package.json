@@ -49,6 +49,11 @@
 					"{projectRoot}/gen"
 				]
 			},
+			"lint": {
+				"dependsOn": [
+					"generate"
+				]
+			},
 			"lint-proto": {
 				"cache": true,
 				"inputs": [
