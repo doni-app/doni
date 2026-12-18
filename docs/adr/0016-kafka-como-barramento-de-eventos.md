@@ -29,3 +29,10 @@ Escolhida: **Kafka em todo lugar**, porque é o mesmo programa no computador e n
 ## Mais informações
 
 - **Edição (2026-12-16):** no ambiente local, Strimzi 1.3.1 com um nó KRaft no Kafka 4.3.2, e criação automática de tópicos desligada: cada serviço declara os seus tópicos (`KafkaTopic`). Os testes usam o `apache/kafka-native` 4.4.0, que só entra no cluster com o Strimzi 1.4.0.
+- **Edição (2026-12-18):** Strimzi 1.4.0 e Kafka 4.4.0 no ambiente local, a mesma versão dos testes. A ordem da atualização:
+  1. As CRDs do chart novo (`helm show crds … | kubectl apply --server-side --force-conflicts -f -`). O Helm não atualiza CRDs sozinho.
+  2. O operador (`STRIMZI_CHART`).
+  3. A `version` do Kafka e do Connect, com a imagem do Connect na mesma versão.
+  4. A `metadataVersion`, só com tudo saudável: depois dela, não dá para voltar à versão anterior.
+
+  Num ambiente local que ainda está no 1.3.1, o mais simples é `mise run dev --reset --seed`.

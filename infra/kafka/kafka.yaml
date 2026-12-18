@@ -29,9 +29,9 @@ metadata:
     tilt.dev/down-policy: keep
 spec:
   kafka:
-    # Strimzi 1.3.1 vai até o 4.3.2. Os testes usam o kafka-native 4.4.0.
-    version: 4.3.2
-    metadataVersion: 4.3-IV0
+    # A mesma versão dos testes (kafka-native) e da imagem do Connect.
+    version: 4.4.0
+    metadataVersion: 4.4-IV2
     listeners:
       # Os serviços e o Connect usam doni-kafka-bootstrap.kafka.svc:9092.
       - name: plain
@@ -62,7 +62,7 @@ metadata:
     # Os conectores são declarados em YAML (KafkaConnector), não pela API REST.
     strimzi.io/use-connector-resources: "true"
 spec:
-  version: 4.3.2
+  version: 4.4.0
   replicas: 1
   image: doni-kafka-connect
   bootstrapServers: doni-kafka-bootstrap:9092
