@@ -42,4 +42,5 @@ Imagens de produção, sempre **sem root**:
 
 ## Mais informações
 
-- No Go, o Tilt compila no computador e copia só o binário para o container.
+- No Go, o Tilt copia o código e o air compila dentro do container, como o `node --watch` no TS.
+- **Edição (2026-12-18):** a imagem `dev` do Go leva o cache do build. Compilar o notification do zero usou 1,8 GB de memória e derrubou o Pod (limite de 512 Mi). Com o cache, uma mudança usa perto de 380 MB e leva de 1 a 3 s. Custa uns 550 MB a mais por imagem.

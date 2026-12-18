@@ -31,14 +31,15 @@ PROFILE = cfg.get('profile', 'base')
 ONLY = [s.strip() for s in cfg.get('only', '').split(',') if s.strip()]
 
 # Perfis (ADR 0084). A infraestrutura entra em todos; a lista diz os serviços.
-BASE = ['identity', 'organization']
+# O notification está na base para o caminho dos eventos rodar sempre inteiro.
+BASE = ['identity', 'organization', 'notification']
 PROFILES = {
     'infra': [],
     'base': BASE,
     'doacao': BASE + ['inventory', 'donation', 'payment'],
     'tudo': BASE + [
-        'beneficiary', 'campaign', 'donation', 'inventory', 'notification',
-        'payment', 'reputation', 'search', 'volunteer',
+        'beneficiary', 'campaign', 'donation', 'inventory', 'payment',
+        'reputation', 'search', 'volunteer',
     ],
 }
 if PROFILE not in PROFILES:

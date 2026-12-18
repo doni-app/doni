@@ -1,0 +1,3 @@
+# Valores do search no chart infra/charts/service (ADR 0097).
+# Ainda sem RPC nem eventos: as rotas e o bloco events entram com o primeiro.
+name: search

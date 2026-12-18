@@ -37,7 +37,7 @@ Perfis:
 | Perfil          | Liga                                                             |
 | --------------- | ---------------------------------------------------------------- |
 | `infra`         | Postgres, Kafka e Debezium, Zitadel, Envoy Gateway, Grafana LGTM |
-| `base` (padrão) | `infra` + identity + organization                                |
+| `base` (padrão) | `infra` + identity + organization + notification                 |
 | `doacao`        | `base` + inventory, donation, payment, Temporal                  |
 | `tudo`          | todos os serviços                                                |
 

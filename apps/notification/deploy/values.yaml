@@ -1,0 +1,7 @@
+# Valores do notification no chart infra/charts/service (ADR 0097).
+name: notification
+routes:
+  - doni.notification.v1.NotificationService
+events:
+  # Escuta o UserRegistered do identity. Cria a DLQ doni.dlq.notification.
+  consumes: true

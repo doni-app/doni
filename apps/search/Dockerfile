@@ -31,9 +31,11 @@ RUN --mount=type=cache,id=go-mod,target=/go/pkg/mod \
 
 # ---- dev: recompila a cada mudança (o Tilt sincroniza o código) ----
 FROM deps AS dev
-# Os módulos ficam na imagem (sem o cache do build): o air compila sem baixar nada.
-RUN cd apps/search && go mod download \
-	&& go install github.com/air-verse/air@v1.67.5
+RUN --mount=type=cache,id=go-build,target=/root/.cache/go-build \
+	go install github.com/air-verse/air@v1.67.5
+# Os módulos e o cache do build ficam na imagem. Compilar do zero usa perto de
+# 2 GB, mais que o limite do Pod; com o cache, o air só recompila o que mudou.
+RUN cd apps/search && go mod download && go build -o /dev/null ./cmd/search
 CMD ["air", "-c", "apps/search/.air.toml"]
 
 # ---- build: o binário estático ----
