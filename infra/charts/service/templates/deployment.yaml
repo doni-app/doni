@@ -34,6 +34,10 @@ spec:
                   name: pg-{{ .Values.name }}
                   key: DATABASE_URL
             {{- end }}
+            {{- if .Values.events.consumes }}
+            - name: KAFKA_BROKERS
+              value: {{ .Values.kafka.bootstrap }}
+            {{- end }}
             {{- range $key, $value := .Values.env }}
             - name: {{ $key }}
               value: {{ $value | quote }}

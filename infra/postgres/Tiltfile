@@ -75,7 +75,14 @@ def _database(name):
         'apiVersion': 'postgresql.cnpg.io/v1',
         'kind': 'Database',
         'metadata': {'name': name, 'namespace': 'postgres', 'annotations': KEEP},
-        'spec': {'cluster': {'name': 'doni-pg'}, 'name': name, 'owner': name},
+        'spec': {
+            'cluster': {'name': 'doni-pg'},
+            'name': name,
+            'owner': name,
+            # O Debezium conecta nos databases dos serviços para ler a outbox.
+            # Só a conexão: ele não tem permissão nas tabelas.
+            'permissions': {'connect': [{'name': 'debezium', 'ensure': 'present'}]} if name in SERVICES else None,
+        },
     }
 
 
@@ -105,13 +112,21 @@ def postgres():
     objects += [_database(db) for db in DATABASES]
     objects += [_url_secret(s, 'doni') for s in SERVICES]
     objects += [_url_secret('zitadel', 'zitadel')]
+    # A senha do Debezium no namespace do Kafka Connect, lida pelo provedor
+    # de segredos do Strimzi (infra/kafka/kafka.yaml).
+    objects += [{
+        'apiVersion': 'v1',
+        'kind': 'Secret',
+        'metadata': {'name': 'pg-debezium', 'namespace': 'kafka'},
+        'stringData': {'username': 'debezium', 'password': LOCAL_PASSWORD},
+    }]
     k8s_yaml(encode_yaml_stream(objects))
 
     names = ['doni-pg:cluster']
     names += ['pg-role-%s:secret' % db for db in DATABASES + ['debezium']]
     names += ['%s:database' % db for db in DATABASES]
     names += ['pg-%s:secret:doni' % s for s in SERVICES]
-    names += ['pg-zitadel:secret:zitadel']
+    names += ['pg-zitadel:secret:zitadel', 'pg-debezium:secret:kafka']
     k8s_resource(
         new_name='postgres',
         objects=names,

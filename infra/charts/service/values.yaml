@@ -24,6 +24,28 @@ otelEndpoint: http://otel-collector.observability.svc:4318
 # Variáveis a mais (nome: valor).
 env: {}
 
+# Eventos (ADR 0009, 0020, 0078). O serviço declara os seus:
+#   publishes: o tópico do contexto (doni.<ctx>.v1). O chart cria o tópico,
+#              a publicação da outbox no Postgres e o conector do Debezium.
+#   consumes:  o serviço lê do Kafka. O chart cria a DLQ doni.dlq.<nome> e
+#              passa o KAFKA_BROKERS.
+events:
+  publishes: ""
+  consumes: false
+
+# Onde ficam o Kafka e o Postgres (os operadores só olham o próprio namespace).
+kafka:
+  namespace: kafka
+  cluster: doni
+  connect: debezium
+  bootstrap: doni-kafka-bootstrap.kafka.svc:9092
+  partitions: 3
+  replicas: 1
+postgres:
+  namespace: postgres
+  cluster: doni-pg
+  host: doni-pg-rw.postgres.svc
+
 # Services do Connect que a borda expõe, como "doni.identity.v1.IdentityService".
 # Os *InternalService nunca entram aqui (ADR 0073).
 routes: []

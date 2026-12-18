@@ -74,3 +74,33 @@ spec:
     config.storage.replication.factor: 1
     offset.storage.replication.factor: 1
     status.storage.replication.factor: 1
+    # Os conectores leem senhas de Secrets: ${secrets:kafka/pg-debezium:password}.
+    # Na nuvem, o Secret vem do Infisical (ADR 0028).
+    config.providers: secrets
+    config.providers.secrets.class: io.strimzi.kafka.KubernetesSecretConfigProvider
+---
+# O Kafka Connect só pode ler o Secret do Debezium, e nenhum outro.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: debezium-secrets
+  namespace: kafka
+rules:
+  - apiGroups: [""]
+    resources: [secrets]
+    resourceNames: [pg-debezium]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: debezium-secrets
+  namespace: kafka
+subjects:
+  - kind: ServiceAccount
+    name: debezium-connect
+    namespace: kafka
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: debezium-secrets

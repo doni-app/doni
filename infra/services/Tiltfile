@@ -64,9 +64,31 @@ def service(name):
         resource_deps=['databases'],
         labels=['services'],
     )
+    values = read_yaml(app + '/deploy/values.yaml')
+    routes = values.get('routes', [])
     k8s_resource(
         name,
-        objects=['%s:httproute' % name, '%s:securitypolicy' % name],
+        objects=['%s:httproute' % name, '%s:securitypolicy' % name] if routes else [],
         resource_deps=[name + '-migrate', 'zitadel-config', 'otel-collector', 'gateway'],
         labels=['services'],
     )
+
+    # Tópicos, publicação e conector: depois das tabelas (Job) e do Kafka.
+    events = values.get('events', {})
+    objects = []
+    if events.get('publishes'):
+        objects += [
+            '%s:kafkatopic:kafka' % events['publishes'],
+            'debezium-heartbeat.%s:kafkatopic:kafka' % name,
+            '%s-outbox:publication:postgres' % name,
+            '%s-outbox:kafkaconnector:kafka' % name,
+        ]
+    if events.get('consumes'):
+        objects += ['doni.dlq.%s:kafkatopic:kafka' % name]
+    if objects:
+        k8s_resource(
+            new_name=name + '-events',
+            objects=objects,
+            resource_deps=[name + '-migrate', 'kafka', 'debezium'],
+            labels=['services'],
+        )

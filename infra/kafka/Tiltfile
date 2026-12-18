@@ -18,7 +18,7 @@ def kafka():
 
     docker_build('doni-kafka-connect', 'infra/kafka/connect')
     # O Tilt troca a imagem dentro do KafkaConnect, como faz num Deployment.
-    k8s_kind('KafkaConnect', image_json_path='{.spec.image}')
+    k8s_kind('^KafkaConnect$', image_json_path='{.spec.image}')
 
     k8s_yaml('infra/kafka/kafka.yaml')
     k8s_resource(
@@ -31,6 +31,7 @@ def kafka():
     )
     k8s_resource(
         'debezium',
+        objects=['debezium-secrets:role', 'debezium-secrets:rolebinding'],
         extra_pod_selectors=[{'strimzi.io/cluster': 'debezium', 'strimzi.io/kind': 'KafkaConnect'}],
         pod_readiness='wait',
         resource_deps=['kafka', 'databases'],

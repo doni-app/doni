@@ -2,3 +2,5 @@
 name: identity
 routes:
   - doni.identity.v1.IdentityService
+events:
+  publishes: doni.identity.v1

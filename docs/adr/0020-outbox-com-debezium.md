@@ -30,6 +30,14 @@ Escolhida: **Debezium no Kafka Connect do Strimzi, com o Outbox Event Router**. 
 
 - **Edição (2026-12-16):** a imagem do Kafka Connect (`infra/kafka/connect/Dockerfile`) é a do Strimzi com o plugin do Debezium para Postgres, conferido pelo SHA-256. Os conectores são `KafkaConnector` em YAML, um por database, e entram com o serviço que publica. No Postgres, o usuário `debezium` tem permissão de replicação.
 
-- Desde o primeiro dia: alerta para o atraso de cada slot (métricas do CloudNativePG) e um teto com `max_slot_wal_keep_size`. Passado o teto, o slot é descartado e o conector precisa refazer a leitura completa.
+- Desde o primeiro dia: alerta para o atraso de cada slot (métricas do CloudNativePG) e um teto com `max_slot_wal_keep_size`. Passado o teto, o slot é descartado e o conector para.
 - O CloudNativePG suporta replicação lógica, então funciona.
 - A tabela outbox fica num pacote compartilhado ([0022](0022-sql-primeiro-e-migracoes-com-atlas.md)).
+- **Edição (2026-12-18):** o conector grava uma mensagem no WAL do próprio banco a cada 10 s (`heartbeat.action.query` com `pg_logical_emit_message`). O slot só anda quando o Debezium recebe algo daquele banco, e o WAL é um só para o servidor. No cluster local, o `identity` ficou um dia quase parado, o WAL andou 3,4 GB por causa dos outros bancos e o slot foi descartado. A mensagem não vira tabela nem evento. A alternativa era uma tabela de heartbeat em cada serviço, com migração e permissão de escrita.
+- **Se um slot se perder** (`wal_status = lost` em `pg_replication_slots`):
+  1. Pare o conector: `spec.state: stopped` no `KafkaConnector`.
+  2. Zere o offset: `DELETE /connectors/<serviço>-outbox/offsets`, na API do Connect.
+  3. Apague o slot: `SELECT pg_drop_replication_slot('debezium_<serviço>')`.
+  4. Volte o conector para `running`. Ele cria o slot de novo e publica dali em diante.
+
+  Os eventos gravados entre a perda e a volta continuam na outbox, mas não são publicados, porque o conector não copia linhas antigas (`snapshot.mode: no_data`). Republicar esse intervalo ainda não tem procedimento testado; fica para antes do teste na nuvem.

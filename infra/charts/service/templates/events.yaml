@@ -1,0 +1,124 @@
+{{- $name := .Values.name }}
+{{- with .Values.events.publishes }}
+# O tópico do contexto. Só existe tópico declarado (ADR 0016).
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: {{ . }}
+  namespace: {{ $.Values.kafka.namespace }}
+  labels:
+    strimzi.io/cluster: {{ $.Values.kafka.cluster }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  partitions: {{ $.Values.kafka.partitions }}
+  replicas: {{ $.Values.kafka.replicas }}
+---
+# O Debezium avisa que está vivo neste tópico, mesmo sem eventos. Assim o
+# Postgres pode descartar o WAL que ele já leu (ADR 0020).
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: debezium-heartbeat.{{ $name }}
+  namespace: {{ $.Values.kafka.namespace }}
+  labels:
+    strimzi.io/cluster: {{ $.Values.kafka.cluster }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  partitions: 1
+  replicas: {{ $.Values.kafka.replicas }}
+---
+# A publicação que o Debezium lê: só a tabela outbox. Quem cria é o
+# CloudNativePG, então o usuário debezium não precisa ser dono da tabela.
+apiVersion: postgresql.cnpg.io/v1
+kind: Publication
+metadata:
+  name: {{ $name }}-outbox
+  namespace: {{ $.Values.postgres.namespace }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  cluster:
+    name: {{ $.Values.postgres.cluster }}
+  dbname: {{ $name }}
+  name: debezium
+  target:
+    objects:
+      - table:
+          schema: public
+          name: outbox
+---
+# Um conector por database (ADR 0020). O Outbox Event Router publica cada
+# linha no tópico da coluna topic, com os headers CloudEvents (ADR 0009).
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaConnector
+metadata:
+  name: {{ $name }}-outbox
+  namespace: {{ $.Values.kafka.namespace }}
+  labels:
+    strimzi.io/cluster: {{ $.Values.kafka.connect }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  class: io.debezium.connector.postgresql.PostgresConnector
+  tasksMax: 1
+  config:
+    database.hostname: {{ $.Values.postgres.host }}
+    database.port: 5432
+    database.dbname: {{ $name }}
+    database.user: ${secrets:{{ $.Values.kafka.namespace }}/pg-debezium:username}
+    database.password: ${secrets:{{ $.Values.kafka.namespace }}/pg-debezium:password}
+    topic.prefix: {{ $name }}
+    plugin.name: pgoutput
+    publication.name: debezium
+    publication.autocreate.mode: disabled
+    slot.name: debezium_{{ $name }}
+    table.include.list: public.outbox
+    # Começa do momento em que o conector nasce; não copia linhas antigas.
+    snapshot.mode: no_data
+    tombstones.on.delete: false
+    # Sem os headers internos do Debezium (__debezium.context.*).
+    extended.headers.enabled: false
+    heartbeat.interval.ms: 10000
+    topic.heartbeat.prefix: debezium-heartbeat
+    # O slot só anda quando o Debezium recebe algo deste banco. Num serviço
+    # parado, ele seguraria o WAL do servidor inteiro até o Postgres descartar
+    # o slot (max_slot_wal_keep_size), e eventos se perderiam. Por isso o
+    # heartbeat grava uma mensagem no WAL daqui, que não vira evento (ADR 0020).
+    heartbeat.action.query: SELECT pg_logical_emit_message(false, 'heartbeat', now()::text)
+    message.prefix.exclude.list: heartbeat
+    # A chave é o id do agregado (texto); o valor é o Protobuf, sem conversão.
+    # O heartbeat não é bytes: o BinaryDataConverter passa os bytes direto e
+    # manda o resto (o heartbeat) para o conversor JSON.
+    binary.handling.mode: bytes
+    key.converter: org.apache.kafka.connect.storage.StringConverter
+    value.converter: io.debezium.converters.BinaryDataConverter
+    value.converter.delegate.converter.type: org.apache.kafka.connect.json.JsonConverter
+    value.converter.delegate.converter.type.schemas.enable: false
+    # Headers gravados como texto puro, sem aspas nem tipo.
+    header.converter: org.apache.kafka.connect.storage.StringConverter
+    transforms: outbox,contenttype
+    transforms.outbox.type: io.debezium.transforms.outbox.EventRouter
+    transforms.outbox.table.field.event.id: id
+    transforms.outbox.table.field.event.key: aggregate_id
+    transforms.outbox.table.field.event.payload: payload
+    transforms.outbox.route.by.field: topic
+    transforms.outbox.route.topic.replacement: ${routedByValue}
+    transforms.outbox.table.fields.additional.placement: id:header:ce_id,type:header:ce_type,source:header:ce_source,occurred_at:header:ce_time,traceparent:header:traceparent,specversion:header:ce_specversion
+    transforms.contenttype.type: org.apache.kafka.connect.transforms.InsertHeader
+    transforms.contenttype.header: content-type
+    transforms.contenttype.value.literal: application/protobuf
+{{- end }}
+{{- if .Values.events.consumes }}
+---
+# A DLQ do serviço (ADR 0078): o kit publica aqui o que não conseguiu tratar.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: doni.dlq.{{ $name }}
+  namespace: {{ .Values.kafka.namespace }}
+  labels:
+    strimzi.io/cluster: {{ .Values.kafka.cluster }}
+    app.kubernetes.io/name: {{ $name }}
+spec:
+  partitions: 1
+  replicas: {{ .Values.kafka.replicas }}
+{{- end }}
