@@ -176,9 +176,11 @@ Um Dockerfile por serviço, com os estágios `dev` e `prod` ([0082](../adr/0082-
 
 ```
 deps   golang:1.27.5 + buf e sqlc copiados das imagens oficiais; go mod download; gera o Go dos contratos e do sqlc
- ├─ dev    + air: recompila e reinicia a cada .go ou .sql salvo (o Tilt sincroniza os arquivos)
  └─ build  go build -trimpath, CGO_ENABLED=0
       └─ prod   distroless/static:nonroot, só o binário (~60 MB)
+
+doni-go-dev   infra/go-dev/Dockerfile: ferramentas, air, kit, contratos e o cache do build; uma para todos os serviços
+ └─ dev    + o código do serviço; o air recompila e reinicia a cada .go ou .sql salvo (o Tilt sincroniza os arquivos)
 ```
 
 - **`GOWORK=off`** dentro da imagem: o `go.work` lista todos os serviços, e a imagem só tem um. Os `replace` do `go.mod` acham o kit e os contratos.

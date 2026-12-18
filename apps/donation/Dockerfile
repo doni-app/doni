@@ -3,8 +3,11 @@
 #
 #   docker build -f apps/donation/Dockerfile --target prod -t doni/donation .
 #
-# Estágios: deps → dev (Tilt), deps → build → prod (CI) e migrate (o Job das
-# migrações, ADR 0022).
+# Estágios: dev (Tilt, sobre a base doni-go-dev), deps → build → prod (CI) e
+# migrate (o Job das migrações, ADR 0022).
+
+# A base do estágio dev. É um argumento para o Tilt não ligar o `migrate` a ela.
+ARG GO_DEV=doni-go-dev
 
 # ---- deps: Go, buf e as dependências do donation ----
 FROM golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c AS deps
@@ -30,12 +33,12 @@ RUN --mount=type=cache,id=go-mod,target=/go/pkg/mod \
 	cd libs/contracts && buf generate --template buf.gen.go.yaml
 
 # ---- dev: recompila a cada mudança (o Tilt sincroniza o código) ----
-FROM deps AS dev
-RUN --mount=type=cache,id=go-build,target=/root/.cache/go-build \
-	go install github.com/air-verse/air@v1.67.5
-# Os módulos e o cache do build ficam na imagem. Compilar do zero usa perto de
-# 2 GB, mais que o limite do Pod; com o cache, o air só recompila o que mudou.
-RUN cd apps/donation && go mod download && go build -o /dev/null ./cmd/donation
+# A base (infra/go-dev/Dockerfile) é uma só para todos os serviços Go, montada
+# pelo Tilt: traz as ferramentas, o kit e o cache do build das dependências.
+FROM ${GO_DEV} AS dev
+COPY apps/donation apps/donation
+# Completa o cache com o que é só deste serviço, para o air compilar pouco no Pod.
+RUN cd apps/donation && go build -o /dev/null ./cmd/donation
 CMD ["air", "-c", "apps/donation/.air.toml"]
 
 # ---- build: o binário estático ----

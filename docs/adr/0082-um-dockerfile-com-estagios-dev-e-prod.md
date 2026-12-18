@@ -43,4 +43,8 @@ Imagens de produção, sempre **sem root**:
 ## Mais informações
 
 - No Go, o Tilt copia o código e o air compila dentro do container, como o `node --watch` no TS.
-- **Edição (2026-12-18):** a imagem `dev` do Go leva o cache do build. Compilar o notification do zero usou 1,8 GB de memória e derrubou o Pod (limite de 512 Mi). Com o cache, só o que mudou é compilado: perto de 380 MB e de 1 a 3 s. Dentro do Pod, com o air e o processo antigo, encostou nos 512 Mi, então o Tilt sobe o limite dos serviços Go para 1 Gi. Custa uns 550 MB a mais por imagem.
+- **Edição (2026-12-18):** a imagem `dev` do Go leva o cache do build. Compilar o notification do zero usou 1,8 GB de memória e derrubou o Pod (limite de 512 Mi). Com o cache, só o que mudou é compilado: perto de 380 MB e de 1 a 3 s. Dentro do Pod, com o air e o processo antigo, encostou nos 512 Mi, então o Tilt sobe o limite dos serviços Go para 1 Gi. Custava uns 550 MB a mais por imagem (a edição seguinte resolve).
+- **Edição (2026-12-18), base comum do Go:** o estágio `dev` dos serviços Go parte de uma imagem só, a `doni-go-dev` (`infra/go-dev/Dockerfile`), com as ferramentas, o kit, os contratos gerados e o cache do build das dependências. Antes, cada um dos 7 serviços guardava a própria cópia (uns 1,2 GB); agora a parte só dele tem de 2 a 9 MB.
+  - Quem monta a base é o Tilt. O estágio `prod` não a usa, então o CI não precisa dela. Em troca, as versões do Go, do buf e do sqlc aparecem nos dois lugares.
+  - A base é o argumento `GO_DEV` do Dockerfile. O `migrate` recebe outro valor: senão, o Tilt refaria a base e o Job a cada mudança no kit.
+  - Alternativa recusada: deixar uma cópia por serviço e só avisar na documentação.

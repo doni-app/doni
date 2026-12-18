@@ -13,6 +13,16 @@ def has_deploy(name):
     return os.path.exists('apps/%s/deploy/values.yaml' % name)
 
 
+def go_dev_base():
+    # A base do estágio dev dos serviços Go: uma cópia dos módulos e do cache
+    # do build para todos, em vez de uma por serviço (ADR 0082).
+    docker_build(
+        'doni-go-dev', '.',
+        dockerfile='infra/go-dev/Dockerfile',
+        only=['libs/service-kit-go', 'libs/contracts'],
+    )
+
+
 def service(name):
     app = 'apps/' + name
     go = os.path.exists(app + '/go.mod')
@@ -21,7 +31,8 @@ def service(name):
     migrate_image = 'doni-%s-migrate' % name
 
     # Só o que o serviço usa: mudar outro serviço não reconstrói este.
-    context = ROOT_FILES + [app, kit, 'libs/contracts']
+    # No Go, o kit e os contratos vêm da imagem base (go_dev_base).
+    context = [app] if go else ROOT_FILES + [app, kit, 'libs/contracts']
 
     if go:
         # O air recompila e reinicia quando o código chega (.air.toml).
@@ -50,6 +61,9 @@ def service(name):
         dockerfile=app + '/Dockerfile',
         target='migrate',
         only=[app + '/migrations'],
+        # O migrate não usa a base do Go. Sem isto, o Tilt refaria a base e o Job
+        # a cada mudança no kit.
+        build_args={'GO_DEV': 'scratch'} if go else {},
     )
 
     k8s_yaml(helm(

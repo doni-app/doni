@@ -25,7 +25,7 @@ mise run dev:stop                  # pausa; os dados ficam (feche o Tilt antes)
   ```
 
 - `--reset` apaga o cluster **e os dados locais** (ADR 0085). Só use se a pessoa pedir.
-- Antes do perfil `tudo`, olhe o disco (`df -h /`). Cada serviço em Go ocupa perto de 2,5 GB, somando Docker, registro e kind.
+- Antes do perfil `tudo`, olhe o disco (`df -h /`). Só o cluster ocupa uns 16 GB, fora o registro e o Docker. Os serviços Go dividem uma imagem base; cada serviço TS leva a própria cópia das dependências (uns 1,2 GB).
 
 ## 2. Dados de exemplo
 
@@ -70,7 +70,7 @@ Ao conferir um evento, procure o `ce_id` que está na outbox. O tópico guarda m
 
 ## 5. Quando algo falha
 
-- **Pod com `OOMKilled`:** a compilação passou do limite de memória. No Go, confira se o estágio `dev` do Dockerfile compila o serviço, para levar o cache do build (ADR 0082).
+- **Pod com `OOMKilled`:** a compilação passou do limite de memória. No Go, confira se o estágio `dev` parte da base `doni-go-dev` (`infra/go-dev/Dockerfile`) e compila o serviço, para levar o cache do build (ADR 0082).
 - **Evento na outbox que não chega ao Kafka:** olhe o conector e o slot (`select slot_name, active, wal_status from pg_replication_slots`). Com `wal_status = lost`, siga os passos do ADR 0020.
 - **De dentro de um Pod, `*.doni.localhost` falha no curl:** o curl trata `*.localhost` como a própria máquina. Use `wget`.
 - **Porta 80 ocupada:** o gateway usa `127.0.0.1:80`.

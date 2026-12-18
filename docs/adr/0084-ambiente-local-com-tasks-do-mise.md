@@ -66,6 +66,6 @@ A web e o app rodam fora do cluster, no computador, como recursos locais do Tilt
   - Sem `--seed`, o recurso `seed` fica parado na tela do Tilt e roda com um clique.
   - `mise run token <email>` imprime o token de uma conta local. Como usar: skill `run-local-env`.
   - O perfil `tudo` (11 serviços) usa 6,9 GiB de RAM, medidos com tudo pronto e sem tráfego. Os serviços ainda são quase só o esqueleto, e faltam o Temporal e o Meilisearch: medir de novo quando entrarem.
-  - No `tudo`, o limite é o disco: o cluster ocupa 22 GB e o registro, 8 GB, fora as imagens e o cache do Docker. Cada serviço em Go leva na imagem a própria cópia dos módulos e do cache do build (uns 1,2 GB).
+  - No `tudo`, o limite é o disco: o cluster ocupa 16 GB (eram 22 GB antes da base comum do Go, [0082](0082-um-dockerfile-com-estagios-dev-e-prod.md)), fora o registro, as imagens e o cache do Docker. O registro guarda também as versões antigas e cresce com o uso.
 
 - Antes da medição, a estimativa com tudo ligado era de uns 16 GB de RAM ([0027](0027-tilt-e-kind-no-ambiente-local.md)).

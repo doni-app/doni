@@ -73,7 +73,9 @@ load('./infra/zitadel/Tiltfile', 'zitadel')
 zitadel()
 
 # Serviços do perfil (ou do --only). Cada um precisa de apps/<s>/deploy/values.yaml.
-load('./infra/services/Tiltfile', 'service', 'has_deploy')
+load('./infra/services/Tiltfile', 'service', 'has_deploy', 'go_dev_base')
+if any([os.path.exists('apps/%s/go.mod' % s) for s in services]):
+    go_dev_base()
 for s in services:
     if has_deploy(s):
         service(s)
