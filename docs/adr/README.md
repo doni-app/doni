@@ -193,6 +193,7 @@ Os ADRs 0001 a 0040 correspondem às decisões D01 a D40 do planejamento.
 | Nº                                                   | Decisão                                                                                  | Data       |
 | ---------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------- |
 | [0098](0098-instrucoes-para-agentes-no-agents-md.md) | Instruções para agentes de IA num `AGENTS.md` só, com skills e permissões no repositório | 2026-12-18 |
+| [0099](0099-ci-no-github-actions.md)                 | CI no GitHub Actions, só do que mudou                                                    | 2026-12-18 |
 
 ## Guias das linguagens
 

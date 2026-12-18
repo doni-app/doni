@@ -1,0 +1,98 @@
+# Confere o que mudou (ADR 0099). O job `ci` é o único que a proteção do
+# develop exige daqui: ele só passa se os outros passarem.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+# Só leitura. O `actions: read` é para o nx-set-shas achar o último CI verde.
+permissions:
+  contents: read
+  actions: read
+
+# Um push novo no PR cancela a rodada anterior.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Código
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      services: ${{ steps.services.outputs.list }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      # Sem um CI verde para comparar (a primeira vez), confere tudo.
+      - id: root
+        run: echo "sha=$(git rev-list --max-parents=0 HEAD | tail -1)" >> "$GITHUB_OUTPUT"
+      - uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
+        with:
+          main-branch-name: develop
+          fallback-sha: ${{ steps.root.outputs.sha }}
+
+      - id: services
+        name: Serviços que mudaram
+        run: echo "list=$(pnpm exec nx show projects --affected --projects 'tag:type:service' --json)" >> "$GITHUB_OUTPUT"
+
+      - name: Formatação e lint do TypeScript
+        run: pnpm exec biome ci .
+
+      - name: Contratos compatíveis com o develop
+        if: github.event_name == 'pull_request'
+        run: buf breaking libs/contracts --against ".git#ref=$NX_BASE,subdir=libs/contracts"
+
+      # Antes do resto: o Atlas e o Testcontainers criam redes do Docker, e o
+      # Chromium cancela as requisições quando a rede muda (ERR_NETWORK_CHANGED).
+      - name: Testes do design system no navegador
+        run: |
+          ui=$(pnpm exec nx show projects --affected --projects 'ui-*' --json | jq -r 'join(",")')
+          if [ -n "$ui" ]; then
+            pnpm --filter @doni/ui-web exec playwright install --with-deps chromium
+            pnpm exec nx run-many -t test -p "$ui"
+          fi
+
+      - name: Lint, tipos, testes, build, contratos e migrações
+        run: pnpm exec nx affected -t lint typecheck test build lint-proto validate-asyncapi db:validate db:lint
+
+  images:
+    name: Imagem (${{ matrix.service }})
+    needs: check
+    if: needs.check.outputs.services != '[]'
+    # Arm, como na produção (ADR 0029). Só monta: ainda não publica.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.check.outputs.services) }}
+    env:
+      SERVICE: ${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -f "apps/$SERVICE/Dockerfile" --target prod -t "doni/$SERVICE" .
+      - run: docker build -f "apps/$SERVICE/Dockerfile" --target migrate -t "doni/$SERVICE-migrate" .
+
+  ci:
+    name: CI
+    needs: [check, images]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHECK: ${{ needs.check.result }}
+          IMAGES: ${{ needs.images.result }}
+        run: |
+          echo "código: $CHECK · imagens: $IMAGES"
+          [ "$CHECK" = success ] && { [ "$IMAGES" = success ] || [ "$IMAGES" = skipped ]; }

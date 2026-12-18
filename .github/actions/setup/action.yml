@@ -1,0 +1,22 @@
+name: Preparar
+description: Instala as ferramentas do mise.toml e as dependências do pnpm.
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      with:
+        # Só o que o CI usa. O cluster local (kind, Tilt, Helm) fica de fora.
+        install_args: node pnpm go buf sqlc golangci-lint gofumpt http:atlas-community
+    - id: store
+      shell: bash
+      run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ${{ steps.store.outputs.path }}
+          ~/go/pkg/mod
+          ~/.cache/go-build
+        key: deps-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml', '**/go.sum', 'mise.toml') }}
+        restore-keys: deps-${{ runner.os }}-${{ runner.arch }}-
+    - shell: bash
+      run: pnpm install --frozen-lockfile
